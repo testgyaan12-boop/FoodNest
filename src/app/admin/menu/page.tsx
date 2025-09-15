@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import {
   Card,
   CardContent,
@@ -40,6 +41,8 @@ import { getMenuItems, deleteMenuItem, getCategories } from '@/lib/data';
 import { FoodItem, Category } from '@/lib/types';
 import { MenuItemForm } from '@/components/admin/MenuItemForm';
 import { useToast } from '@/hooks/use-toast';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Badge } from '@/components/ui/badge';
 
 export default function MenuManagementPage() {
   const [menuItems, setMenuItems] = useState<FoodItem[]>([]);
@@ -102,20 +105,42 @@ export default function MenuManagementPage() {
             <CardDescription>Add, edit, or delete menu items.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
+            {/* Desktop Table */}
+            <Table className="hidden md:table">
               <TableHeader>
                 <TableRow>
+                  <TableHead className="hidden w-[100px] sm:table-cell">
+                    <span className="sr-only">Image</span>
+                  </TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Category</TableHead>
                   <TableHead>Price</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableHead>
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {menuItems.map((item) => (
+                {menuItems.map((item) => {
+                  const placeholder = PlaceHolderImages.find(p => p.id === item.imageIds[0]);
+                  return (
                   <TableRow key={item.id}>
+                    <TableCell className="hidden sm:table-cell">
+                      {placeholder && (
+                        <Image
+                          alt={item.name}
+                          className="aspect-square rounded-md object-cover"
+                          height="64"
+                          src={placeholder.imageUrl}
+                          width="64"
+                          data-ai-hint={placeholder.imageHint}
+                        />
+                      )}
+                    </TableCell>
                     <TableCell className="font-medium">{item.name}</TableCell>
-                    <TableCell>{item.category}</TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">{item.category}</Badge>
+                    </TableCell>
                     <TableCell>₹{item.price.toFixed(2)}</TableCell>
                     <TableCell>
                       <DropdownMenu>
@@ -133,9 +158,54 @@ export default function MenuManagementPage() {
                       </DropdownMenu>
                     </TableCell>
                   </TableRow>
-                ))}
+                )})}
               </TableBody>
             </Table>
+
+             {/* Mobile Card List */}
+            <div className="grid gap-4 md:hidden">
+              {menuItems.map((item) => {
+                 const placeholder = PlaceHolderImages.find(p => p.id === item.imageIds[0]);
+                 return (
+                  <Card key={item.id} className="p-4">
+                    <div className="flex items-start gap-4">
+                       {placeholder && (
+                        <Image
+                          alt={item.name}
+                          className="aspect-square rounded-md object-cover"
+                          height="64"
+                          src={placeholder.imageUrl}
+                          width="64"
+                          data-ai-hint={placeholder.imageHint}
+                        />
+                      )}
+                      <div className="flex-grow">
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <p className="font-semibold">{item.name}</p>
+                                <p className="text-sm text-muted-foreground">₹{item.price.toFixed(2)}</p>
+                            </div>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button aria-haspopup="true" size="icon" variant="ghost">
+                                  <MoreHorizontal className="h-4 w-4" />
+                                  <span className="sr-only">Toggle menu</span>
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                <DropdownMenuItem onSelect={() => handleEdit(item)}>Edit</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => handleDelete(item)} className="text-destructive">Delete</DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+                        <Badge variant="secondary" className="mt-1">{item.category}</Badge>
+                      </div>
+                    </div>
+                  </Card>
+                 )
+              })}
+            </div>
           </CardContent>
         </Card>
       </div>
