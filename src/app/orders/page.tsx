@@ -233,7 +233,7 @@ export default function OrderTrackingPage() {
         </div>
       </main>
       {/* Hidden receipts for PDF generation */}
-      <div className="hidden">
+      <div className="absolute -left-[9999px] -top-[9999px] opacity-0">
         {allOrders.map(order => <Receipt key={order.id} order={order} />)}
         {searchedOrder && <Receipt order={searchedOrder} />}
       </div>

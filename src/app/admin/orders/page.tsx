@@ -275,7 +275,7 @@ export default function OrdersPage() {
         </AlertDialog>
       </main>
       {/* Hidden receipts for PDF generation */}
-      <div className="hidden">
+      <div className="absolute -left-[9999px] -top-[9999px] opacity-0">
         {orders.map(order => <Receipt key={order.id} order={order} />)}
       </div>
     </>
