@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { cn } from '@/lib/utils';
 import { Package, CookingPot, Bike, PackageCheck, XCircle } from 'lucide-react';
 import type { OrderStatus } from '@/lib/types';
@@ -70,5 +71,3 @@ export const OrderStatusTracker = ({ status }: { status: OrderStatus }) => {
     </div>
   );
 };
-
-    
