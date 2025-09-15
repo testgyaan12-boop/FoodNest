@@ -27,7 +27,7 @@ export function PageFooter() {
         <footer className="hidden md:block bg-card border-t">
             <div className="container mx-auto px-4 py-6">
                  <div className="text-center text-sm text-muted-foreground">
-                    © {new Date().getFullYear()} GourmetHub. All rights reserved.
+                    © {new Date().getFullYear()} Chai Nashta Wala. All rights reserved.
                 </div>
             </div>
         </footer>

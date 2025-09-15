@@ -19,7 +19,7 @@ import { Eye, EyeOff } from 'lucide-react';
 
 export default function LoginPage() {
   const { login } = useAuth();
-  const [username, setUsername] = useState('');
+  const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('1234');
   const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
@@ -45,7 +45,7 @@ export default function LoginPage() {
 
   return (
     <>
-      <PageHeader title="GourmetHub" />
+      <PageHeader title="Chai Nashta Wala" />
       <div className="flex items-center justify-center min-h-[80vh]">
         <Card className="w-full max-w-sm">
           <CardHeader>

@@ -20,7 +20,7 @@ export default function OrderConfirmationPage({
 
   return (
     <>
-      <PageHeader title="GourmetHub" />
+      <PageHeader title="Chai Nashta Wala" />
       <main className="container mx-auto px-4 py-12 md:py-24">
         <Card className="max-w-2xl mx-auto">
           <CardHeader className="text-center">

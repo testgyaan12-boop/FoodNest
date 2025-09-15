@@ -110,9 +110,9 @@ let orders: Order[] = [
 ];
 
 let staff: StaffMember[] = [
-    { id: 'staff-1', name: 'Mario Rossi', role: 'Chef', phone: '555-0101', email: 'mario.r@gourmethub.com' },
-    { id: 'staff-2', name: 'Luigi Verdi', role: 'Waiter', phone: '555-0102', email: 'luigi.v@gourmethub.com' },
-    { id: 'staff-3', name: 'Isabella Bianchi', role: 'Manager', phone: '555-0103', email: 'isabella.b@gourmethub.com' },
+    { id: 'staff-1', name: 'Mario Rossi', role: 'Chef', phone: '555-0101', email: 'mario.r@chainashtawala.com' },
+    { id: 'staff-2', name: 'Luigi Verdi', role: 'Waiter', phone: '555-0102', email: 'luigi.v@chainashtawala.com' },
+    { id: 'staff-3', name: 'Isabella Bianchi', role: 'Manager', phone: '555-0103', email: 'isabella.b@chainashtawala.com' },
 ];
 
 

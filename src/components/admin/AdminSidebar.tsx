@@ -38,7 +38,7 @@ export function AdminSidebar() {
         <div className="flex items-center gap-2">
           <UtensilsCrossed className="w-6 h-6 text-primary" />
           <span className="text-lg font-headline font-semibold">
-            GourmetHub
+            Chai Nashta Wala
           </span>
           <div className="grow" />
           <SidebarTrigger />

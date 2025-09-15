@@ -82,7 +82,7 @@ export default function CheckoutPage() {
   if (cartItems.length === 0) {
     return (
       <>
-        <PageHeader title="GourmetHub" />
+        <PageHeader title="Chai Nashta Wala" />
         <div className="container py-12 text-center">
             <h1 className="text-2xl font-bold">Your cart is empty.</h1>
             <p className="text-muted-foreground mt-2">Add items to your cart before checking out.</p>
@@ -94,7 +94,7 @@ export default function CheckoutPage() {
 
   return (
     <>
-      <PageHeader title="GourmetHub" />
+      <PageHeader title="Chai Nashta Wala" />
       <div className="container py-12">
         <h1 className="text-4xl font-headline font-bold text-center mb-8">
           Checkout

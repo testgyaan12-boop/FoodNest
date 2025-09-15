@@ -6,8 +6,8 @@ import { cn } from '@/lib/utils';
 import { PageFooter } from '@/components/layout/PageFooter';
 
 export const metadata: Metadata = {
-  title: 'GourmetHub',
-  description: 'GourmetHub | Savor the flavor.',
+  title: 'Chai Nashta Wala',
+  description: 'Chai Nashta Wala | Your daily dose of chai and snacks.',
 };
 
 export default function RootLayout({

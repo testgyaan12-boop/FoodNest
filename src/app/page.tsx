@@ -22,7 +22,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-1">
-        <PageHeader title="GourmetHub" />
+        <PageHeader title="Chai Nashta Wala" />
         <section className="relative w-full h-[60vh] text-primary-foreground">
           {heroImage && (
             <Image
@@ -36,11 +36,10 @@ export default function Home() {
           )}
           <div className="relative z-10 flex flex-col items-center justify-center h-full text-center bg-black/50 p-4">
             <h1 className="text-4xl font-headline md:text-6xl font-bold">
-              Savor the Flavor
+              Your Daily Dose of Chai & Snacks
             </h1>
             <p className="mt-4 text-lg md:text-xl max-w-2xl">
-              Experience the finest dining, from our kitchen to your table.
-              Fresh ingredients, culinary expertise.
+              Freshly brewed chai and delicious snacks, from our kitchen to your table.
             </p>
             <Button asChild className="mt-8" size="lg">
               <Link href="/menu">View Full Menu</Link>
@@ -57,11 +56,10 @@ export default function Home() {
               <div className="flex flex-col items-center">
                 <ChefHat className="h-12 w-12 text-primary" />
                 <h3 className="mt-4 text-xl font-headline font-semibold">
-                  Expert Chefs
+                  Authentic Recipes
                 </h3>
                 <p className="mt-2 text-muted-foreground">
-                  Our meals are prepared by world-class chefs with a passion for
-                  perfection.
+                  Our chai and snacks are made with traditional recipes and a touch of love.
                 </p>
               </div>
               <div className="flex flex-col items-center">
@@ -80,7 +78,7 @@ export default function Home() {
                   Fast Delivery
                 </h3>
                 <p className="mt-2 text-muted-foreground">
-                  Enjoy your favorite meals at home with our quick and reliable
+                  Enjoy your favorite chai and snacks at home with our quick and reliable
                   delivery service.
                 </p>
               </div>
@@ -91,7 +89,7 @@ export default function Home() {
         <section id="popular" className="py-12 md:py-24 bg-card">
           <div className="container mx-auto px-4">
             <h2 className="text-3xl font-headline font-bold text-center mb-12">
-              Popular Dishes
+              Popular Items
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               {popularItems.map((item) => (
