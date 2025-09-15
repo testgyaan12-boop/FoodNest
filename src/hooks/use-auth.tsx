@@ -17,7 +17,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const login = () => {
     setIsLoggedIn(true);
-    router.push('/admin/orders');
+    router.push('/admin');
   };
 
   const logout = () => {

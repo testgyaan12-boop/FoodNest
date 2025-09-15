@@ -35,7 +35,7 @@ export function AdminSidebar() {
   const { setOpenMobile } = useSidebar();
 
 
-  const isActive = (path: string) => pathname.startsWith(path);
+  const isActive = (path: string) => pathname === path;
 
   const handleLinkClick = () => {
     setOpenMobile(false);
@@ -58,7 +58,20 @@ export function AdminSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              isActive={isActive('/admin/orders')}
+              isActive={isActive('/admin')}
+              tooltip={{ children: 'Dashboard' }}
+              onClick={handleLinkClick}
+            >
+              <Link href="/admin">
+                <LayoutDashboard />
+                <span>Dashboard</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname.startsWith('/admin/orders')}
               tooltip={{ children: 'Orders' }}
               onClick={handleLinkClick}
             >
@@ -71,7 +84,7 @@ export function AdminSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              isActive={isActive('/admin/billing')}
+              isActive={pathname.startsWith('/admin/billing')}
               tooltip={{ children: 'Billing' }}
               onClick={handleLinkClick}
             >
@@ -84,7 +97,7 @@ export function AdminSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              isActive={isActive('/admin/menu')}
+              isActive={pathname.startsWith('/admin/menu')}
               tooltip={{ children: 'Menu' }}
               onClick={handleLinkClick}
             >
@@ -97,7 +110,7 @@ export function AdminSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              isActive={isActive('/admin/categories')}
+              isActive={pathname.startsWith('/admin/categories')}
               tooltip={{ children: 'Categories' }}
               onClick={handleLinkClick}
             >
@@ -110,7 +123,7 @@ export function AdminSidebar() {
            <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              isActive={isActive('/admin/staff')}
+              isActive={pathname.startsWith('/admin/staff')}
               tooltip={{ children: 'Staff' }}
               onClick={handleLinkClick}
             >
