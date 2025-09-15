@@ -38,7 +38,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { format, isToday } from 'date-fns';
-import { ShoppingCart, Hourglass, RefreshCw, CheckCircle2, User, Calendar, Download, MoreHorizontal, XCircle } from 'lucide-react';
+import { ShoppingCart, Hourglass, RefreshCw, CheckCircle2, User, Calendar, Download, MoreHorizontal, XCircle, Copy, Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { handleDownloadPdf } from '@/lib/receipt';
 import { Receipt } from '@/components/receipt/Receipt';
@@ -51,6 +51,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -58,6 +59,7 @@ export default function OrdersPage() {
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [newStatus, setNewStatus] = useState<OrderStatus | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -77,9 +79,22 @@ export default function OrdersPage() {
     };
   }, [orders]);
 
+  const filterOrders = (orderList: Order[]) => {
+    if (!searchTerm) return orderList;
+    const lowercasedTerm = searchTerm.toLowerCase();
+    return orderList.filter(order =>
+        order.id.toLowerCase().includes(lowercasedTerm) ||
+        order.customerName.toLowerCase().includes(lowercasedTerm) ||
+        order.status.toLowerCase().includes(lowercasedTerm)
+    );
+  }
+
   const todaysOrders = useMemo(() => {
       return orders.filter(o => isToday(o.createdAt));
   }, [orders]);
+  
+  const filteredTodaysOrders = useMemo(() => filterOrders(todaysOrders), [todaysOrders, searchTerm]);
+  const filteredAllOrders = useMemo(() => filterOrders(orders), [orders, searchTerm]);
   
   const handleStatusChangeRequest = (orderId: string, status: OrderStatus) => {
     const order = orders.find(o => o.id === orderId);
@@ -122,6 +137,14 @@ export default function OrdersPage() {
     setIsCancelAlertOpen(false);
     setSelectedOrder(null);
   }
+  
+  const handleCopy = (id: string) => {
+    navigator.clipboard.writeText(id);
+    toast({
+        title: "Copied!",
+        description: "Order ID has been copied to your clipboard.",
+    });
+  }
 
   const getStatusBadgeVariant = (status: OrderStatus) => {
     switch (status) {
@@ -154,7 +177,15 @@ export default function OrdersPage() {
       <TableBody>
         {orderList.map((order) => (
           <TableRow key={order.id}>
-            <TableCell className="font-medium">{order.id}</TableCell>
+            <TableCell className="font-medium">
+                <div className="flex items-center gap-2">
+                    <span>{order.id}</span>
+                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleCopy(order.id)}>
+                        <Copy className="h-4 w-4" />
+                        <span className="sr-only">Copy Order ID</span>
+                    </Button>
+                </div>
+            </TableCell>
             <TableCell>{order.customerName}</TableCell>
             <TableCell>₹{order.total.toFixed(2)}</TableCell>
             <TableCell>{format(order.createdAt, 'PPp')}</TableCell>
@@ -206,7 +237,13 @@ export default function OrdersPage() {
         <Card key={order.id} className="p-4">
           <div className="flex justify-between items-start">
             <div>
-              <div className="font-semibold">{order.id}</div>
+              <div className="font-semibold flex items-center">
+                <span>{order.id}</span>
+                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleCopy(order.id)}>
+                    <Copy className="h-4 w-4" />
+                    <span className="sr-only">Copy Order ID</span>
+                </Button>
+              </div>
               <div className="text-sm text-muted-foreground flex items-center gap-1"><User className="h-3 w-3"/>{order.customerName}</div>
               <div className="text-sm text-muted-foreground flex items-center gap-1">₹{order.total.toFixed(2)}</div>
             </div>
@@ -307,17 +344,29 @@ export default function OrdersPage() {
             </CardHeader>
             <CardContent>
                <Tabs defaultValue="today" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="today">Today&apos;s Orders</TabsTrigger>
-                  <TabsTrigger value="all">All Orders</TabsTrigger>
-                </TabsList>
+                <div className="flex items-center gap-4">
+                  <TabsList className="grid w-full grid-cols-2 max-w-sm">
+                    <TabsTrigger value="today">Today&apos;s Orders</TabsTrigger>
+                    <TabsTrigger value="all">All Orders</TabsTrigger>
+                  </TabsList>
+                  <div className="relative flex-1">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      type="search"
+                      placeholder="Search orders..."
+                      className="pl-8"
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                  </div>
+                </div>
                 <TabsContent value="today" className="mt-4">
-                  {renderOrderTable(todaysOrders)}
-                  {renderOrderCards(todaysOrders)}
+                  {renderOrderTable(filteredTodaysOrders)}
+                  {renderOrderCards(filteredTodaysOrders)}
                 </TabsContent>
                 <TabsContent value="all" className="mt-4">
-                  {renderOrderTable(orders)}
-                  {renderOrderCards(orders)}
+                  {renderOrderTable(filteredAllOrders)}
+                  {renderOrderCards(filteredAllOrders)}
                 </TabsContent>
               </Tabs>
             </CardContent>
