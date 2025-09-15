@@ -5,6 +5,7 @@ import { ShoppingCart, UtensilsCrossed } from 'lucide-react';
 import { useCart } from '@/hooks/use-cart';
 import { Button } from '@/components/ui/button';
 import { CartSheet } from '@/components/cart/CartSheet';
+import { ModeToggle } from './ModeToggle';
 
 export function PageHeader({ title }: { title: string }) {
   const { cartCount } = useCart();
@@ -16,12 +17,12 @@ export function PageHeader({ title }: { title: string }) {
           <UtensilsCrossed className="h-6 w-6 text-primary" />
           <span className="text-xl font-headline font-bold">{title}</span>
         </Link>
-        <nav className="hidden md:flex items-center gap-4">
-          <Button variant="ghost" asChild>
-            <Link href="/menu">Menu</Link>
-          </Button>
-        </nav>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
+          <nav className="hidden md:flex items-center gap-2">
+            <Button variant="ghost" asChild>
+              <Link href="/menu">Menu</Link>
+            </Button>
+          </nav>
           <CartSheet>
             <Button variant="outline" size="icon" className="relative">
               <ShoppingCart className="h-5 w-5" />
@@ -32,6 +33,7 @@ export function PageHeader({ title }: { title: string }) {
               )}
             </Button>
           </CartSheet>
+          <ModeToggle />
         </div>
       </div>
     </header>
