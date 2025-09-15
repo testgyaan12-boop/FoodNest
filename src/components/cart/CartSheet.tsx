@@ -59,7 +59,7 @@ export function CartSheet({ children }: { children: React.ReactNode }) {
                       <div className="flex-grow">
                         <p className="font-semibold">{item.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          ${item.price.toFixed(2)}
+                          ₹{item.price.toFixed(2)}
                         </p>
                         <div className="flex items-center gap-2 mt-2">
                           <Input
@@ -83,7 +83,7 @@ export function CartSheet({ children }: { children: React.ReactNode }) {
                         </div>
                       </div>
                       <p className="font-semibold">
-                        ${(item.price * quantity).toFixed(2)}
+                        ₹{(item.price * quantity).toFixed(2)}
                       </p>
                     </div>
                   );
@@ -95,7 +95,7 @@ export function CartSheet({ children }: { children: React.ReactNode }) {
                 <Separator />
                 <div className="flex justify-between items-center font-bold text-lg">
                   <span>Total</span>
-                  <span>${cartTotal.toFixed(2)}</span>
+                  <span>₹{cartTotal.toFixed(2)}</span>
                 </div>
                 <SheetClose asChild>
                   <Button asChild className="w-full" size="lg">

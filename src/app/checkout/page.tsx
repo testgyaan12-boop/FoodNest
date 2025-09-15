@@ -190,7 +190,7 @@ export default function CheckoutPage() {
                       />
                     )}
                     <Button type="submit" className="w-full" size="lg">
-                      Place Order - ${cartTotal.toFixed(2)}
+                      Place Order - ₹{cartTotal.toFixed(2)}
                     </Button>
                   </form>
                 </Form>
@@ -209,13 +209,13 @@ export default function CheckoutPage() {
                             <p className="font-semibold">{cartItem.item.name}</p>
                             <p className="text-sm text-muted-foreground">Qty: {cartItem.quantity}</p>
                         </div>
-                        <p className="font-medium">${(cartItem.item.price * cartItem.quantity).toFixed(2)}</p>
+                        <p className="font-medium">₹{(cartItem.item.price * cartItem.quantity).toFixed(2)}</p>
                     </div>
                 ))}
                 <Separator className="my-4" />
                 <div className="flex justify-between items-center font-bold text-lg">
                     <p>Total</p>
-                    <p>${cartTotal.toFixed(2)}</p>
+                    <p>₹{cartTotal.toFixed(2)}</p>
                 </div>
                 </CardContent>
              </Card>

@@ -42,14 +42,14 @@ export default function OrderConfirmationPage({
                             <p className="font-medium">{cartItem.item.name}</p>
                             <p className="text-sm text-muted-foreground">Qty: {cartItem.quantity}</p>
                         </div>
-                        <p className="font-medium">${(cartItem.item.price * cartItem.quantity).toFixed(2)}</p>
+                        <p className="font-medium">₹{(cartItem.item.price * cartItem.quantity).toFixed(2)}</p>
                     </div>
                 ))}
             </div>
             <Separator className="my-4"/>
             <div className="flex justify-between items-center font-bold text-xl">
                 <p>Total</p>
-                <p>${order.total.toFixed(2)}</p>
+                <p>₹{order.total.toFixed(2)}</p>
             </div>
           </CardContent>
           <CardFooter className='flex-col gap-4'>

@@ -45,7 +45,7 @@ export function FoodItemCard({ item }: FoodItemCardProps) {
       </CardContent>
       <CardFooter className="p-4 flex justify-between items-center">
         <p className="text-lg font-semibold text-primary">
-          ${item.price.toFixed(2)}
+          ₹{item.price.toFixed(2)}
         </p>
         <Button
           variant="outline"

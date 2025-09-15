@@ -38,7 +38,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
-import { ShoppingCart, Hourglass, RefreshCw, CheckCircle2, MoreVertical, DollarSign, User, Calendar, HashIcon } from 'lucide-react';
+import { ShoppingCart, Hourglass, RefreshCw, CheckCircle2, User, Calendar, HashIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function OrdersPage() {
@@ -175,7 +175,7 @@ export default function OrdersPage() {
                     <TableCell className="font-medium">{order.id}</TableCell>
                     <TableCell>{order.customerName}</TableCell>
                     <TableCell>{order.orderType}</TableCell>
-                    <TableCell>${order.total.toFixed(2)}</TableCell>
+                    <TableCell>₹{order.total.toFixed(2)}</TableCell>
                     <TableCell>{format(order.createdAt, 'PPp')}</TableCell>
                     <TableCell>
                       <Badge variant={getStatusBadgeVariant(order.status)}>
@@ -216,7 +216,7 @@ export default function OrdersPage() {
                     <div>
                       <div className="font-semibold">{order.id}</div>
                       <div className="text-sm text-muted-foreground flex items-center gap-1"><User className="h-3 w-3"/>{order.customerName}</div>
-                      <div className="text-sm text-muted-foreground flex items-center gap-1"><DollarSign className="h-3 w-3"/>${order.total.toFixed(2)}</div>
+                      <div className="text-sm text-muted-foreground flex items-center gap-1">₹{order.total.toFixed(2)}</div>
                     </div>
                     <Badge variant={getStatusBadgeVariant(order.status)}>{order.status}</Badge>
                   </div>
