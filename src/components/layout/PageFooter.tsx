@@ -32,12 +32,12 @@ const mainNavItems = [
 ];
 
 const adminNavItems = [
+  { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/orders', icon: ShoppingBag, label: 'Orders' },
   { href: '/admin/menu', icon: BookOpen, label: 'Menu' },
 ];
 
 const moreAdminNavItems = [
-  { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/billing', icon: PieChart, label: 'Billing' },
   { href: '/admin/categories', icon: Tags, label: 'Categories' },
   { href: '/admin/staff', icon: Users, label: 'Staff' },
@@ -107,6 +107,13 @@ export function PageFooter() {
   const isAdminPage = pathname.startsWith('/admin');
   const showAdminFooter = isLoggedIn && isAdminPage;
 
+  const publicNavItems = mainNavItems.filter(item => {
+    if (item.href === '/admin') {
+      return isLoggedIn;
+    }
+    return true;
+  });
+
   return (
     <>
       {/* Placeholder to prevent content from being obscured by the fixed footer */}
@@ -116,18 +123,13 @@ export function PageFooter() {
           <nav className="flex justify-around items-center h-full">
             {showAdminFooter ? (
               <>
-                {mainNavItems
-                  .filter((i) => i.href !== '/admin')
-                  .map((item) => (
-                    <NavLink key={item.href} {...item} />
-                  ))}
                 {adminNavItems.map((item) => (
                   <NavLink key={item.href} {...item} />
                 ))}
                 <AdminMoreSheet />
               </>
             ) : (
-              mainNavItems.map((item) => <NavLink key={item.href} {...item} />)
+              publicNavItems.map((item) => <NavLink key={item.href} {...item} />)
             )}
           </nav>
         </div>
