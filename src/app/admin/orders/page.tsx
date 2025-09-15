@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { getOrders, updateOrderStatus } from '@/lib/data';
 import type { Order, OrderStatus } from '@/lib/types';
 import {
@@ -25,19 +26,62 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
+import { ShoppingCart, Hourglass, RefreshCw, CheckCircle2, MoreVertical, DollarSign, User, Calendar, Hash } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [newStatus, setNewStatus] = useState<OrderStatus | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     setOrders(getOrders());
   }, []);
 
-  const handleStatusChange = (orderId: string, status: OrderStatus) => {
-    updateOrderStatus(orderId, status);
-    setOrders(getOrders());
+  const orderStats = useMemo(() => {
+    return {
+      total: orders.length,
+      pending: orders.filter((o) => o.status === 'Pending').length,
+      processing: orders.filter((o) => o.status === 'Preparing' || o.status === 'Out for Delivery').length,
+      completed: orders.filter((o) => o.status === 'Completed').length,
+    };
+  }, [orders]);
+  
+  const handleStatusChangeRequest = (orderId: string, status: OrderStatus) => {
+    const order = orders.find(o => o.id === orderId);
+    if(order && order.status !== status) {
+        setSelectedOrder(order);
+        setNewStatus(status);
+        setIsAlertOpen(true);
+    }
+  };
+
+  const confirmStatusChange = () => {
+    if (selectedOrder && newStatus) {
+      updateOrderStatus(selectedOrder.id, newStatus);
+      setOrders(getOrders());
+      toast({
+        title: 'Status Updated',
+        description: `Order ${selectedOrder.id} is now "${newStatus}".`,
+      })
+    }
+    setIsAlertOpen(false);
+    setSelectedOrder(null);
+    setNewStatus(null);
   };
 
   const getStatusBadgeVariant = (status: OrderStatus) => {
@@ -60,13 +104,60 @@ export default function OrdersPage() {
     <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
       <div className="grid gap-4">
         <h1 className="font-headline text-3xl font-bold">Orders</h1>
+        
+        {/* ----- Summary Cards ----- */}
+        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
+              <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{orderStats.total}</div>
+              <p className="text-xs text-muted-foreground">All-time order count</p>
+            </CardContent>
+          </Card>
+           <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Pending</CardTitle>
+              <Hourglass className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{orderStats.pending}</div>
+              <p className="text-xs text-muted-foreground">Awaiting processing</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Processing</CardTitle>
+              <RefreshCw className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{orderStats.processing}</div>
+              <p className="text-xs text-muted-foreground">Being prepared or delivered</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Completed</CardTitle>
+              <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{orderStats.completed}</div>
+               <p className="text-xs text-muted-foreground">Fulfilled orders</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* ----- Order List ----- */}
         <Card>
           <CardHeader>
             <CardTitle>Order Management</CardTitle>
             <CardDescription>View and manage all incoming orders.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
+            {/* Desktop Table */}
+            <Table className="hidden md:table">
               <TableHeader>
                 <TableRow>
                   <TableHead>Order ID</TableHead>
@@ -95,7 +186,7 @@ export default function OrdersPage() {
                       <Select
                         value={order.status}
                         onValueChange={(value: OrderStatus) =>
-                          handleStatusChange(order.id, value)
+                          handleStatusChangeRequest(order.id, value)
                         }
                       >
                         <SelectTrigger className="w-[180px]">
@@ -116,9 +207,62 @@ export default function OrdersPage() {
                 ))}
               </TableBody>
             </Table>
+
+            {/* Mobile Card List */}
+            <div className="grid gap-4 md:hidden">
+              {orders.map((order) => (
+                <Card key={order.id} className="p-4">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <div className="font-semibold">{order.id}</div>
+                      <div className="text-sm text-muted-foreground flex items-center gap-1"><User className="h-3 w-3"/>{order.customerName}</div>
+                      <div className="text-sm text-muted-foreground flex items-center gap-1"><DollarSign className="h-3 w-3"/>${order.total.toFixed(2)}</div>
+                    </div>
+                    <Badge variant={getStatusBadgeVariant(order.status)}>{order.status}</Badge>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2 flex items-center gap-1"><Calendar className="h-3 w-3"/>{format(order.createdAt, 'PPp')}</div>
+                  <div className="mt-4">
+                     <Select
+                        value={order.status}
+                        onValueChange={(value: OrderStatus) =>
+                          handleStatusChangeRequest(order.id, value)
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Update status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Pending">Pending</SelectItem>
+                          <SelectItem value="Preparing">Preparing</SelectItem>
+                          <SelectItem value="Out for Delivery">
+                            Out for Delivery
+                          </SelectItem>
+                          <SelectItem value="Completed">Completed</SelectItem>
+                          <SelectItem value="Cancelled">Cancelled</SelectItem>
+                        </SelectContent>
+                      </Select>
+                  </div>
+                </Card>
+              ))}
+            </div>
           </CardContent>
         </Card>
       </div>
+
+      <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Status Change</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to change the status of order <strong>{selectedOrder?.id}</strong> from "{selectedOrder?.status}" to "{newStatus}"?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setIsAlertOpen(false)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmStatusChange}>Confirm</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </main>
   );
 }
