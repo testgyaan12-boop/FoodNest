@@ -1,20 +1,29 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { getOrder, getOrders } from '@/lib/data';
-import type { Order } from '@/lib/types';
+import { getOrders, updateOrderStatus } from '@/lib/data';
+import type { Order, OrderStatus } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { format } from 'date-fns';
-import { Search, Package, PackageCheck, PackageX, CookingPot, Bike, History, User, Download, Copy } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { format, isToday } from 'date-fns';
+import { Search, Package, PackageCheck, PackageX, CookingPot, Bike, History, User, Download, Copy, XCircle } from 'lucide-react';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { handleDownloadPdf } from '@/lib/receipt';
 import { Receipt } from '@/components/receipt/Receipt';
 import { useToast } from '@/hooks/use-toast';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const OrderStatusInfo = ({ status }: { status: Order['status'] }) => {
   const statusConfig = {
@@ -59,7 +68,19 @@ const getStatusBadgeVariant = (status: Order['status']) => {
   };
 
 
-const OrderCard = ({ order, onCopy }: { order: Order, onCopy: (id: string) => void }) => {
+const OrderCard = ({ 
+  order, 
+  onCopy, 
+  onCancel, 
+  showCancel 
+}: { 
+  order: Order, 
+  onCopy: (id: string) => void,
+  onCancel: (order: Order) => void,
+  showCancel?: boolean,
+}) => {
+    const canCancel = showCancel && (order.status === 'Pending' || order.status === 'Preparing');
+
     return (
         <Card>
             <CardHeader>
@@ -101,26 +122,39 @@ const OrderCard = ({ order, onCopy }: { order: Order, onCopy: (id: string) => vo
                     <p>₹{order.total.toFixed(2)}</p>
                 </div>
                 <Separator className="my-4"/>
-                <Button variant="outline" className="w-full" onClick={() => handleDownloadPdf(order.id)}>
-                    <Download className="mr-2 h-4 w-4" />
-                    Download Receipt
-                </Button>
+                <div className="flex flex-col gap-2">
+                  <Button variant="outline" className="w-full" onClick={() => handleDownloadPdf(order.id)}>
+                      <Download className="mr-2 h-4 w-4" />
+                      Download Receipt
+                  </Button>
+                  {canCancel && (
+                    <Button variant="destructive" className="w-full" onClick={() => onCancel(order)}>
+                      <XCircle className="mr-2 h-4 w-4" />
+                      Cancel Order
+                    </Button>
+                  )}
+                </div>
             </CardContent>
         </Card>
     )
 }
 
 export default function OrderTrackingPage() {
-  const [orderId, setOrderId] = useState('');
-  const [searchedOrder, setSearchedOrder] = useState<Order | null>(null);
-  const [allOrders, setAllOrders] = useState<Order[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [wasSearched, setWasSearched] = useState(false);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const { toast } = useToast();
+  
+  const refreshOrders = () => {
+    // In a real app, you'd fetch this from a server
+    setOrders(getOrders());
+  };
 
   useEffect(() => {
-    setAllOrders(getOrders());
+    refreshOrders();
   }, []);
+  
+  const todaysOrders = useMemo(() => orders.filter(o => isToday(o.createdAt)), [orders]);
   
   const handleCopy = (id: string) => {
     navigator.clipboard.writeText(id);
@@ -130,134 +164,89 @@ export default function OrderTrackingPage() {
     });
   }
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSearchedOrder(null);
-    setWasSearched(true);
-    setError(null);
-    
-    if (!orderId.trim()) {
-      setError('Please enter an Order ID.');
-      return;
-    }
-    const foundOrder = getOrder(orderId.trim());
-    if(foundOrder) {
-      setSearchedOrder(foundOrder);
-    } else {
-      setError('No order found with that ID. Please check the ID and try again.');
-    }
-  };
-
-  const clearSearch = () => {
-    setOrderId('');
-    setSearchedOrder(null);
-    setWasSearched(false);
-    setError(null);
+  const handleCancelRequest = (order: Order) => {
+    setSelectedOrder(order);
+    setIsCancelAlertOpen(true);
   }
+
+  const confirmCancel = () => {
+    if (selectedOrder) {
+        updateOrderStatus(selectedOrder.id, 'Cancelled');
+        refreshOrders();
+        toast({
+            variant: 'destructive',
+            title: 'Order Cancelled',
+            description: `Your order ${selectedOrder.id} has been cancelled.`,
+        })
+    }
+    setIsCancelAlertOpen(false);
+    setSelectedOrder(null);
+  }
+
+  const renderOrderList = (orderList: Order[], showCancel: boolean) => (
+    <div className="space-y-4">
+      {orderList.length > 0 ? (
+        orderList.map(order => (
+          <OrderCard 
+            key={order.id} 
+            order={order} 
+            onCopy={handleCopy} 
+            onCancel={handleCancelRequest} 
+            showCancel={showCancel}
+          />
+        ))
+      ) : (
+        <Card>
+          <CardContent className="p-6">
+            <p className="text-center text-muted-foreground">No orders to display.</p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
 
   return (
     <>
       <PageHeader title="Chai Nashta Wala" />
       <main className="container mx-auto px-4 py-12 md:py-24">
         <div className="max-w-2xl mx-auto">
-          <h1 className="text-4xl font-headline font-bold text-center mb-2">Track Your Order</h1>
-          <p className="text-muted-foreground text-center mb-8">Enter your order ID to see its status and details.</p>
+          <h1 className="text-4xl font-headline font-bold text-center mb-2">Your Orders</h1>
+          <p className="text-muted-foreground text-center mb-8">View your recent and past orders.</p>
           
-          <form onSubmit={handleSearch} className="flex gap-2 mb-8">
-            <Input
-              type="text"
-              value={orderId}
-              onChange={(e) => setOrderId(e.target.value)}
-              placeholder="Enter your Order ID (e.g., ORD-001)"
-              className="flex-grow"
-            />
-            <Button type="submit" className="gap-2">
-              <Search className="h-4 w-4" />
-              Track
-            </Button>
-             {wasSearched && (
-              <Button type="button" variant="outline" onClick={clearSearch}>
-                Clear
-              </Button>
-            )}
-          </form>
+          <Tabs defaultValue="today" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="today">Today's Orders</TabsTrigger>
+              <TabsTrigger value="all">All Orders</TabsTrigger>
+            </TabsList>
+            <TabsContent value="today" className="mt-4">
+              {renderOrderList(todaysOrders, true)}
+            </TabsContent>
+            <TabsContent value="all" className="mt-4">
+              {renderOrderList(orders, false)}
+            </TabsContent>
+          </Tabs>
 
-          {wasSearched && (
-            <div className="fade-in mb-12">
-              {error && (
-                 <Alert variant="destructive">
-                  <PackageX className="h-4 w-4" />
-                  <AlertTitle>Error</AlertTitle>
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-
-              {searchedOrder && (
-                <div>
-                  <h2 className="text-2xl font-headline font-bold mb-4">Search Result</h2>
-                  <Card>
-                    <CardHeader>
-                      <div className="flex items-center gap-2">
-                        <CardTitle>Order {searchedOrder.id}</CardTitle>
-                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleCopy(searchedOrder.id)}>
-                           <Copy className="h-4 w-4" />
-                           <span className="sr-only">Copy Order ID</span>
-                        </Button>
-                      </div>
-                      <CardDescription>
-                        Placed on {format(searchedOrder.createdAt, 'PPp')}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-2">
-                        {searchedOrder.items.map(cartItem => (
-                            <div key={cartItem.item.id} className="flex justify-between items-start">
-                                <div>
-                                    <p className="font-medium">{cartItem.item.name}</p>
-                                    <p className="text-sm text-muted-foreground">Qty: {cartItem.quantity}</p>
-                                </div>
-                                <p className="font-medium">₹{(cartItem.item.price * cartItem.quantity).toFixed(2)}</p>
-                            </div>
-                        ))}
-                      </div>
-                      <Separator className="my-4"/>
-                      <div className="flex justify-between items-center font-bold text-xl">
-                          <p>Total</p>
-                          <p>₹{searchedOrder.total.toFixed(2)}</p>
-                      </div>
-                      <Separator className="my-4"/>
-                      <OrderStatusInfo status={searchedOrder.status} />
-                      <Separator className="my-4"/>
-                       <Button variant="outline" className="w-full" onClick={() => handleDownloadPdf(searchedOrder.id)}>
-                        <Download className="mr-2 h-4 w-4" />
-                        Download Receipt
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
-            </div>
-          )}
-
-          {!wasSearched && (
-            <div>
-              <h2 className="text-2xl font-headline font-bold mb-4 flex items-center gap-2">
-                <History className="h-6 w-6"/>
-                All Orders
-              </h2>
-               <div className="space-y-4">
-                {allOrders.map(order => (
-                    <OrderCard key={order.id} order={order} onCopy={handleCopy} />
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </main>
+
+       <AlertDialog open={isCancelAlertOpen} onOpenChange={setIsCancelAlertOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Confirm Order Cancellation</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to cancel order <strong>{selectedOrder?.id}</strong>? This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={() => setIsCancelAlertOpen(false)}>Back</AlertDialogCancel>
+              <AlertDialogAction onClick={confirmCancel} className="bg-destructive hover:bg-destructive/90">Yes, Cancel Order</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
       {/* Hidden receipts for PDF generation */}
       <div className="absolute -left-[9999px] -top-[9999px] opacity-0">
-        {allOrders.map(order => <Receipt key={order.id} order={order} />)}
-        {searchedOrder && <Receipt order={searchedOrder} />}
+        {orders.map(order => <Receipt key={order.id} order={order} />)}
       </div>
     </>
   );
