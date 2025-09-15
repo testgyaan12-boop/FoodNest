@@ -9,7 +9,7 @@ import type { Order, OrderStatus } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { format, isToday } from 'date-fns';
-import { Search, Package, PackageCheck, PackageX, CookingPot, Bike, History, User, Download, Copy, XCircle } from 'lucide-react';
+import { Search, Package, PackageCheck, PackageX, CookingPot, Bike, History, User, Download, Copy, XCircle, ChevronDown } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -26,6 +26,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { OrderStatusTracker } from '@/components/orders/OrderStatusTracker';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const getStatusBadgeVariant = (status: Order['status']) => {
     switch (status) {
@@ -55,6 +56,20 @@ const OrderCard = ({
   showCancel?: boolean,
 }) => {
     const canCancel = showCancel && (order.status === 'Pending' || order.status === 'Preparing');
+    const [isTrackerOpen, setIsTrackerOpen] = useState(false);
+
+    const getStatusIcon = (status: OrderStatus) => {
+        switch (status) {
+            case 'Pending': return Package;
+            case 'Preparing': return CookingPot;
+            case 'Out for Delivery': return Bike;
+            case 'Completed': return PackageCheck;
+            case 'Cancelled': return XCircle;
+            default: return Package;
+        }
+    }
+    const StatusIcon = getStatusIcon(order.status);
+
 
     return (
         <Card>
@@ -72,7 +87,6 @@ const OrderCard = ({
                             Placed on {format(order.createdAt, 'PPp')}
                         </CardDescription>
                     </div>
-                    <Badge variant={getStatusBadgeVariant(order.status)}>{order.status}</Badge>
                 </div>
             </CardHeader>
             <CardContent>
@@ -97,7 +111,20 @@ const OrderCard = ({
                     <p>₹{order.total.toFixed(2)}</p>
                 </div>
                 <Separator className="my-4"/>
-                <OrderStatusTracker status={order.status} />
+                 <Accordion type="single" collapsible onValueChange={(value) => setIsTrackerOpen(!!value)}>
+                    <AccordionItem value="item-1" className="border-b-0">
+                        <AccordionTrigger className="flex w-full items-center justify-between rounded-md bg-muted px-4 py-3 text-sm font-medium hover:no-underline">
+                            <div className="flex items-center gap-3">
+                                <StatusIcon className="h-5 w-5" />
+                                <span>Order Status: <Badge variant={getStatusBadgeVariant(order.status)}>{order.status}</Badge></span>
+                            </div>
+                            <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-200 ${isTrackerOpen ? 'rotate-180' : ''}`} />
+                        </AccordionTrigger>
+                        <AccordionContent className="pt-4">
+                           <OrderStatusTracker status={order.status} />
+                        </AccordionContent>
+                    </AccordionItem>
+                </Accordion>
                 <Separator className="my-4"/>
                 <div className="flex flex-col gap-2">
                   <Button variant="outline" className="w-full" onClick={() => handleDownloadPdf(order.id)}>
