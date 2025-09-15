@@ -7,8 +7,12 @@ import {
   SidebarProvider,
   Sidebar,
   SidebarInset,
+  SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { AdminSidebar } from './AdminSidebar';
+import { UtensilsCrossed } from 'lucide-react';
+import { Button } from '../ui/button';
+import Link from 'next/link';
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const { isLoggedIn } = useAuth();
@@ -32,7 +36,17 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <AdminSidebar />
-      <SidebarInset>{children}</SidebarInset>
+      <SidebarInset>
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 md:hidden">
+            <SidebarTrigger asChild>
+                <Button size="icon" variant="outline">
+                    <UtensilsCrossed className="h-5 w-5" />
+                    <span className="sr-only">Toggle Menu</span>
+                </Button>
+            </SidebarTrigger>
+        </header>
+        {children}
+        </SidebarInset>
     </SidebarProvider>
   );
 }

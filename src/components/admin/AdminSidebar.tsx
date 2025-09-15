@@ -25,12 +25,19 @@ import {
   Tags,
   Users,
 } from 'lucide-react';
+import { useSidebar } from '../ui/sidebar';
 
 export function AdminSidebar() {
   const { logout } = useAuth();
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
+
 
   const isActive = (path: string) => pathname.startsWith(path);
+
+  const handleLinkClick = () => {
+    setOpenMobile(false);
+  }
 
   return (
     <Sidebar>
@@ -51,6 +58,7 @@ export function AdminSidebar() {
               asChild
               isActive={isActive('/admin/orders')}
               tooltip={{ children: 'Orders' }}
+              onClick={handleLinkClick}
             >
               <Link href="/admin/orders">
                 <ShoppingBasket />
@@ -63,6 +71,7 @@ export function AdminSidebar() {
               asChild
               isActive={isActive('/admin/menu')}
               tooltip={{ children: 'Menu' }}
+              onClick={handleLinkClick}
             >
               <Link href="/admin/menu">
                 <BookOpen />
@@ -75,6 +84,7 @@ export function AdminSidebar() {
               asChild
               isActive={isActive('/admin/categories')}
               tooltip={{ children: 'Categories' }}
+              onClick={handleLinkClick}
             >
               <Link href="/admin/categories">
                 <Tags />
@@ -87,6 +97,7 @@ export function AdminSidebar() {
               asChild
               isActive={isActive('/admin/staff')}
               tooltip={{ children: 'Staff' }}
+              onClick={handleLinkClick}
             >
               <Link href="/admin/staff">
                 <Users />
@@ -106,7 +117,10 @@ export function AdminSidebar() {
             <Button
                 variant="ghost"
                 className="w-full justify-start group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:w-auto p-2"
-                onClick={logout}
+                onClick={() => {
+                  logout();
+                  handleLinkClick();
+                }}
             >
                 <LogOut className="w-5 h-5" />
                 <span className="group-data-[collapsible=icon]:hidden ml-2">Logout</span>
@@ -115,6 +129,7 @@ export function AdminSidebar() {
                 variant="outline"
                 className="w-full justify-start group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:w-auto p-2"
                 asChild
+                onClick={handleLinkClick}
             >
                 <Link href="/">
                     <LayoutDashboard className="w-5 h-5" />
