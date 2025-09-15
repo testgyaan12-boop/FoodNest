@@ -40,7 +40,7 @@ const adminNavItems = [
 const moreAdminNavItems = [
   { href: '/admin/billing', icon: PieChart, label: 'Billing' },
   { href: '/admin/categories', icon: Tags, label: 'Categories' },
-  { href: '/admin/staff', icon: Users, label: 'Staff' },
+  { href: 'src/app/admin/staff', icon: Users, label: 'Staff' },
 ];
 
 function NavLink({
@@ -109,7 +109,7 @@ export function PageFooter() {
 
   const publicNavItems = mainNavItems.filter(item => {
     if (item.href === '/admin') {
-      return isLoggedIn;
+      return true; // Always show the admin tab
     }
     return true;
   });
