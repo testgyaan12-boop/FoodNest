@@ -13,10 +13,13 @@ import { AdminSidebar } from './AdminSidebar';
 import { UtensilsCrossed } from 'lucide-react';
 import { Button } from '../ui/button';
 import Link from 'next/link';
+import { useSidebar } from '../ui/sidebar';
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const { isLoggedIn } = useAuth();
   const router = useRouter();
+  const { toggleSidebar } = useSidebar();
+
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -38,12 +41,10 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       <AdminSidebar />
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 md:hidden">
-            <SidebarTrigger asChild>
-                <Button size="icon" variant="outline">
-                    <UtensilsCrossed className="h-5 w-5" />
-                    <span className="sr-only">Toggle Menu</span>
-                </Button>
-            </SidebarTrigger>
+            <Button size="icon" variant="outline" onClick={() => toggleSidebar()}>
+                <UtensilsCrossed className="h-5 w-5" />
+                <span className="sr-only">Toggle Menu</span>
+            </Button>
         </header>
         {children}
         </SidebarInset>
