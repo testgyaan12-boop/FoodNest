@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/hooks/use-cart';
-import { Plus, Minus, Trash2 } from 'lucide-react';
+import { Plus, Minus, Trash2, Share2 } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -21,6 +21,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
+import { useToast } from '@/hooks/use-toast';
 
 interface FoodItemCardProps {
   item: FoodItem;
@@ -28,15 +29,37 @@ interface FoodItemCardProps {
 
 export function FoodItemCard({ item }: FoodItemCardProps) {
   const { addToCart, removeFromCart, updateQuantity, getItemQuantity } = useCart();
+  const { toast } = useToast();
   const quantity = getItemQuantity(item.id);
 
   const imagePlaceholders = item.imageIds
     .map((id) => PlaceHolderImages.find((p) => p.id === id))
     .filter(Boolean);
 
+  const handleShare = async () => {
+    const shareData = {
+      title: `Chai Nashta Wala: ${item.name}`,
+      text: `Check out this delicious item: ${item.name} - ${item.description}`,
+      url: window.location.origin + '/menu',
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        toast({ title: 'Shared successfully!' });
+      } catch (err) {
+        // Silently fail if user cancels share
+      }
+    } else {
+      // Fallback for browsers that don't support Web Share API
+      navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+      toast({ title: 'Copied to clipboard', description: 'Link to menu has been copied.' });
+    }
+  };
+
   return (
     <Card className="flex flex-col overflow-hidden h-full transform transition-all duration-300 hover:scale-105 hover:shadow-xl">
-      <CardHeader className="p-0">
+      <CardHeader className="p-0 relative">
         <Carousel className="w-full">
           <CarouselContent>
             {imagePlaceholders.length > 0 ? (
@@ -72,6 +95,10 @@ export function FoodItemCard({ item }: FoodItemCardProps) {
             </>
           )}
         </Carousel>
+         <Button variant="ghost" size="icon" className="absolute top-2 right-2 bg-background/70 hover:bg-background" onClick={handleShare}>
+            <Share2 className="h-4 w-4 text-foreground"/>
+            <span className="sr-only">Share</span>
+        </Button>
       </CardHeader>
       <CardContent className="p-4 flex-grow">
         <CardTitle className="text-xl font-headline mb-2">{item.name}</CardTitle>
