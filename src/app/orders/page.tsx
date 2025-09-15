@@ -25,33 +25,7 @@ import { Receipt } from '@/components/receipt/Receipt';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
-
-const OrderStatusInfo = ({ status }: { status: Order['status'] }) => {
-  const statusConfig = {
-    Pending: { icon: Package, text: 'Your order has been received.' },
-    Preparing: { icon: CookingPot, text: 'Your order is being prepared in the kitchen.' },
-    'Out for Delivery': { icon: Bike, text: 'Your order is on its way to you!' },
-    Completed: { icon: PackageCheck, text: 'Your order has been completed.' },
-    Cancelled: { icon: PackageX, text: 'Your order has been cancelled.' },
-  };
-
-  const { icon: Icon, text } = statusConfig[status];
-
-  return (
-    <div className="mt-4">
-      <h3 className="text-base font-semibold">Order Status</h3>
-      <div className="flex items-center gap-4 mt-2">
-        <Badge variant={getStatusBadgeVariant(status)} className="text-sm">
-          {status}
-        </Badge>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Icon className="h-4 w-4" />
-          <p>{text}</p>
-        </div>
-      </div>
-    </div>
-  );
-};
+import { OrderStatusTracker } from '@/components/orders/OrderStatusTracker';
 
 const getStatusBadgeVariant = (status: Order['status']) => {
     switch (status) {
@@ -123,7 +97,7 @@ const OrderCard = ({
                     <p>₹{order.total.toFixed(2)}</p>
                 </div>
                 <Separator className="my-4"/>
-                <OrderStatusInfo status={order.status} />
+                <OrderStatusTracker status={order.status} />
                 <Separator className="my-4"/>
                 <div className="flex flex-col gap-2">
                   <Button variant="outline" className="w-full" onClick={() => handleDownloadPdf(order.id)}>
@@ -308,3 +282,5 @@ export default function OrderTrackingPage() {
     </>
   );
 }
+
+    
