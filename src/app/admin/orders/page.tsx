@@ -38,7 +38,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
-import { ShoppingCart, Hourglass, RefreshCw, CheckCircle2, MoreVertical, DollarSign, User, Calendar, Hash } from 'lucide-react';
+import { ShoppingCart, Hourglass, RefreshCw, CheckCircle2, MoreVertical, DollarSign, User, Calendar, HashIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function OrdersPage() {
