@@ -120,24 +120,24 @@ const OrderCard = ({
                             </div>
                             <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-200 ${isTrackerOpen ? 'rotate-180' : ''}`} />
                         </AccordionTrigger>
-                        <AccordionContent className="pt-4">
+                        <AccordionContent className="pt-4 px-1">
                            <OrderStatusTracker status={order.status} />
+                           <Separator className="my-4"/>
+                            <div className="flex flex-col gap-2">
+                              <Button variant="outline" className="w-full" onClick={() => handleDownloadPdf(order.id)}>
+                                  <Download className="mr-2 h-4 w-4" />
+                                  Download Receipt
+                              </Button>
+                              {canCancel && (
+                                <Button variant="destructive" className="w-full" onClick={() => onCancel(order)}>
+                                  <XCircle className="mr-2 h-4 w-4" />
+                                  Cancel Order
+                                </Button>
+                              )}
+                            </div>
                         </AccordionContent>
                     </AccordionItem>
                 </Accordion>
-                <Separator className="my-4"/>
-                <div className="flex flex-col gap-2">
-                  <Button variant="outline" className="w-full" onClick={() => handleDownloadPdf(order.id)}>
-                      <Download className="mr-2 h-4 w-4" />
-                      Download Receipt
-                  </Button>
-                  {canCancel && (
-                    <Button variant="destructive" className="w-full" onClick={() => onCancel(order)}>
-                      <XCircle className="mr-2 h-4 w-4" />
-                      Cancel Order
-                    </Button>
-                  )}
-                </div>
             </CardContent>
         </Card>
     )
