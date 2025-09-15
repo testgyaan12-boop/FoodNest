@@ -1,16 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { getOrder } from '@/lib/data';
+import { getOrder, getOrders } from '@/lib/data';
 import type { Order } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
-import { Search, Package, PackageCheck, PackageX, CookingPot, Bike } from 'lucide-react';
+import { Search, Package, PackageCheck, PackageX, CookingPot, Bike, History, User } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const OrderStatusInfo = ({ status }: { status: Order['status'] }) => {
@@ -24,7 +24,23 @@ const OrderStatusInfo = ({ status }: { status: Order['status'] }) => {
 
   const { icon: Icon, text } = statusConfig[status];
 
-  const getStatusBadgeVariant = (status: Order['status']) => {
+  return (
+    <div className="mt-4">
+      <h3 className="text-base font-semibold">Order Status</h3>
+      <div className="flex items-center gap-4 mt-2">
+        <Badge variant={getStatusBadgeVariant(status)} className="text-sm">
+          {status}
+        </Badge>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Icon className="h-4 w-4" />
+          <p>{text}</p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const getStatusBadgeVariant = (status: Order['status']) => {
     switch (status) {
       case 'Completed':
         return 'default';
@@ -39,42 +55,82 @@ const OrderStatusInfo = ({ status }: { status: Order['status'] }) => {
     }
   };
 
-  return (
-    <div className="mt-6">
-      <h3 className="text-lg font-semibold">Order Status</h3>
-      <div className="flex items-center gap-4 mt-2">
-        <Badge variant={getStatusBadgeVariant(status)} className="text-base px-4 py-2">
-          {status}
-        </Badge>
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <Icon className="h-5 w-5" />
-          <p>{text}</p>
-        </div>
-      </div>
-    </div>
-  );
-};
 
+const OrderCard = ({ order }: { order: Order }) => {
+    return (
+        <Card>
+            <CardHeader>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <CardTitle className="text-xl">Order {order.id}</CardTitle>
+                        <CardDescription>
+                            Placed on {format(order.createdAt, 'PPp')}
+                        </CardDescription>
+                    </div>
+                    <Badge variant={getStatusBadgeVariant(order.status)}>{order.status}</Badge>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+                    <User className="h-4 w-4" />
+                    <span>{order.customerName}</span>
+                </div>
+                <div className="space-y-2">
+                    {order.items.map(cartItem => (
+                        <div key={cartItem.item.id} className="flex justify-between items-start text-sm">
+                            <div>
+                                <p className="font-medium">{cartItem.item.name}</p>
+                                <p className="text-xs text-muted-foreground">Qty: {cartItem.quantity}</p>
+                            </div>
+                            <p className="font-medium">₹{(cartItem.item.price * cartItem.quantity).toFixed(2)}</p>
+                        </div>
+                    ))}
+                </div>
+                <Separator className="my-4"/>
+                <div className="flex justify-between items-center font-bold text-lg">
+                    <p>Total</p>
+                    <p>₹{order.total.toFixed(2)}</p>
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
 
 export default function OrderTrackingPage() {
   const [orderId, setOrderId] = useState('');
   const [searchedOrder, setSearchedOrder] = useState<Order | null>(null);
+  const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [wasSearched, setWasSearched] = useState(false);
 
+  useEffect(() => {
+    setAllOrders(getOrders());
+  }, []);
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    setSearchedOrder(null);
+    setWasSearched(true);
+    setError(null);
+    
     if (!orderId.trim()) {
       setError('Please enter an Order ID.');
-      setSearchedOrder(null);
-      setWasSearched(false);
       return;
     }
     const foundOrder = getOrder(orderId.trim());
-    setSearchedOrder(foundOrder ?? null);
-    setError(foundOrder ? null : 'No order found with that ID. Please check the ID and try again.');
-    setWasSearched(true);
+    if(foundOrder) {
+      setSearchedOrder(foundOrder);
+    } else {
+      setError('No order found with that ID. Please check the ID and try again.');
+    }
   };
+
+  const clearSearch = () => {
+    setOrderId('');
+    setSearchedOrder(null);
+    setWasSearched(false);
+    setError(null);
+  }
 
   return (
     <>
@@ -96,10 +152,15 @@ export default function OrderTrackingPage() {
               <Search className="h-4 w-4" />
               Track
             </Button>
+             {wasSearched && (
+              <Button type="button" variant="outline" onClick={clearSearch}>
+                Clear
+              </Button>
+            )}
           </form>
 
           {wasSearched && (
-            <div className="fade-in">
+            <div className="fade-in mb-12">
               {error && (
                  <Alert variant="destructive">
                   <PackageX className="h-4 w-4" />
@@ -109,35 +170,52 @@ export default function OrderTrackingPage() {
               )}
 
               {searchedOrder && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Order Details</CardTitle>
-                    <CardDescription>
-                      Order <span className="font-semibold text-primary">{searchedOrder.id}</span> placed on {format(searchedOrder.createdAt, 'PPp')}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      {searchedOrder.items.map(cartItem => (
-                          <div key={cartItem.item.id} className="flex justify-between items-start">
-                              <div>
-                                  <p className="font-medium">{cartItem.item.name}</p>
-                                  <p className="text-sm text-muted-foreground">Qty: {cartItem.quantity}</p>
-                              </div>
-                              <p className="font-medium">₹{(cartItem.item.price * cartItem.quantity).toFixed(2)}</p>
-                          </div>
-                      ))}
-                    </div>
-                    <Separator className="my-4"/>
-                    <div className="flex justify-between items-center font-bold text-xl">
-                        <p>Total</p>
-                        <p>₹{searchedOrder.total.toFixed(2)}</p>
-                    </div>
-                    <Separator className="my-4"/>
-                    <OrderStatusInfo status={searchedOrder.status} />
-                  </CardContent>
-                </Card>
+                <div>
+                  <h2 className="text-2xl font-headline font-bold mb-4">Search Result</h2>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Order {searchedOrder.id}</CardTitle>
+                      <CardDescription>
+                        Placed on {format(searchedOrder.createdAt, 'PPp')}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        {searchedOrder.items.map(cartItem => (
+                            <div key={cartItem.item.id} className="flex justify-between items-start">
+                                <div>
+                                    <p className="font-medium">{cartItem.item.name}</p>
+                                    <p className="text-sm text-muted-foreground">Qty: {cartItem.quantity}</p>
+                                </div>
+                                <p className="font-medium">₹{(cartItem.item.price * cartItem.quantity).toFixed(2)}</p>
+                            </div>
+                        ))}
+                      </div>
+                      <Separator className="my-4"/>
+                      <div className="flex justify-between items-center font-bold text-xl">
+                          <p>Total</p>
+                          <p>₹{searchedOrder.total.toFixed(2)}</p>
+                      </div>
+                      <Separator className="my-4"/>
+                      <OrderStatusInfo status={searchedOrder.status} />
+                    </CardContent>
+                  </Card>
+                </div>
               )}
+            </div>
+          )}
+
+          {!wasSearched && (
+            <div>
+              <h2 className="text-2xl font-headline font-bold mb-4 flex items-center gap-2">
+                <History className="h-6 w-6"/>
+                All Orders
+              </h2>
+               <div className="space-y-4">
+                {allOrders.map(order => (
+                    <OrderCard key={order.id} order={order} />
+                ))}
+              </div>
             </div>
           )}
         </div>
