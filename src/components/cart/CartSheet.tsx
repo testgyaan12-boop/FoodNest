@@ -41,7 +41,7 @@ export function CartSheet({ children }: { children: React.ReactNode }) {
               <div className="flex flex-col gap-4 py-4">
                 {cartItems.map(({ item, quantity }) => {
                   const placeholder = PlaceHolderImages.find(
-                    (p) => p.id === item.imageId
+                    (p) => p.id === item.imageIds[0]
                   );
                   return (
                     <div key={item.id} className="flex items-center gap-4">

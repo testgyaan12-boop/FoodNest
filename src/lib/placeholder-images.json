@@ -13,10 +13,22 @@
       "imageHint": "spaghetti carbonara"
     },
     {
+      "id": "spaghetti-carbonara-2",
+      "description": "Spaghetti carbonara being twirled on a fork",
+      "imageUrl": "https://picsum.photos/seed/carbonara2/600/400",
+      "imageHint": "spaghetti fork"
+    },
+    {
       "id": "margherita-pizza",
       "description": "A whole margherita pizza on a wooden board",
       "imageUrl": "https://picsum.photos/seed/pizza/600/400",
       "imageHint": "margherita pizza"
+    },
+    {
+      "id": "margherita-pizza-2",
+      "description": "A slice of margherita pizza being lifted",
+      "imageUrl": "https://picsum.photos/seed/pizza2/600/400",
+      "imageHint": "pizza slice"
     },
     {
       "id": "caesar-salad",

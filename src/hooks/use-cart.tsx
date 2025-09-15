@@ -10,6 +10,7 @@ interface CartContextType {
   removeFromCart: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
   clearCart: () => void;
+  getItemQuantity: (itemId: string) => number;
   cartTotal: number;
   cartCount: number;
 }
@@ -37,7 +38,17 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const removeFromCart = (itemId: string) => {
-    setCartItems((prevItems) => prevItems.filter((ci) => ci.item.id !== itemId));
+    setCartItems((prevItems) => {
+        const itemToRemove = prevItems.find((ci) => ci.item.id === itemId);
+        if (itemToRemove) {
+          toast({
+            variant: 'destructive',
+            title: 'Removed from cart',
+            description: `${itemToRemove.item.name} has been removed from your cart.`,
+          });
+        }
+        return prevItems.filter((ci) => ci.item.id !== itemId)
+    });
   };
 
   const updateQuantity = (itemId: string, quantity: number) => {
@@ -51,6 +62,11 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       );
     }
   };
+  
+  const getItemQuantity = (itemId: string) => {
+    const item = cartItems.find(ci => ci.item.id === itemId);
+    return item ? item.quantity : 0;
+  }
 
   const clearCart = () => {
     setCartItems([]);
@@ -71,6 +87,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         removeFromCart,
         updateQuantity,
         clearCart,
+        getItemQuantity,
         cartTotal,
         cartCount,
       }}

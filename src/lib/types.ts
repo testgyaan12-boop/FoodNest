@@ -9,7 +9,7 @@ export type FoodItem = {
   description: string;
   price: number;
   category: string;
-  imageId: string;
+  imageIds: string[];
 };
 
 export type CartItem = {

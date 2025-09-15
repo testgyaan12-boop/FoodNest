@@ -31,16 +31,18 @@ import {
 } from '@/components/ui/select';
 import { FoodItem, Category } from '@/lib/types';
 import { addMenuItem, updateMenuItem } from '@/lib/data';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Checkbox } from '../ui/checkbox';
+import { ScrollArea } from '../ui/scroll-area';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   description: z.string().min(10, 'Description must be at least 10 characters.'),
   price: z.coerce.number().positive('Price must be a positive number.'),
   category: z.string().min(1, 'Please select a category.'),
-  imageId: z.string().min(1, 'Please select an image.'),
+  imageIds: z.array(z.string()).min(1, 'Please select at least one image.'),
 });
 
 interface MenuItemFormProps {
@@ -66,7 +68,7 @@ export function MenuItemForm({
       description: '',
       price: 0,
       category: '',
-      imageId: '',
+      imageIds: [],
     },
   });
 
@@ -79,7 +81,7 @@ export function MenuItemForm({
         description: '',
         price: 0,
         category: '',
-        imageId: '',
+        imageIds: [],
       });
     }
   }, [item, form]);
@@ -180,24 +182,50 @@ export function MenuItemForm({
             />
             <FormField
               control={form.control}
-              name="imageId"
-              render={({ field }) => (
+              name="imageIds"
+              render={() => (
                 <FormItem>
-                  <FormLabel>Image</FormLabel>
-                   <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select an image" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {PlaceHolderImages.map((img) => (
-                        <SelectItem key={img.id} value={img.id}>
-                          {img.description}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="mb-4">
+                    <FormLabel className="text-base">Images</FormLabel>
+                    <FormDescription>
+                      Select one or more images for the menu item.
+                    </FormDescription>
+                  </div>
+                  <ScrollArea className="h-40 w-full rounded-md border p-4">
+                  {PlaceHolderImages.map((img) => (
+                    <FormField
+                      key={img.id}
+                      control={form.control}
+                      name="imageIds"
+                      render={({ field }) => {
+                        return (
+                          <FormItem
+                            key={img.id}
+                            className="flex flex-row items-start space-x-3 space-y-0"
+                          >
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value?.includes(img.id)}
+                                onCheckedChange={(checked) => {
+                                  return checked
+                                    ? field.onChange([...field.value, img.id])
+                                    : field.onChange(
+                                        field.value?.filter(
+                                          (value) => value !== img.id
+                                        )
+                                      )
+                                }}
+                              />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              {img.description}
+                            </FormLabel>
+                          </FormItem>
+                        )
+                      }}
+                    />
+                  ))}
+                  </ScrollArea>
                   <FormMessage />
                 </FormItem>
               )}
