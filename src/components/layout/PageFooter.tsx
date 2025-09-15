@@ -10,7 +10,7 @@ export function PageFooter() {
                         <UtensilsCrossed className="h-6 w-6 text-primary" />
                         <span className="text-xl font-headline font-bold">GourmetHub</span>
                     </div>
-                    <nav className="flex items-center gap-4 mt-4 md:mt-0">
+                    <nav className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 mt-4 md:mt-0">
                         <Link href="/menu" className="text-sm text-muted-foreground hover:text-primary">
                             Menu
                         </Link>
