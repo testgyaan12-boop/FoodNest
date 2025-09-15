@@ -4,7 +4,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import { Package, CookingPot, Bike, PackageCheck, XCircle } from 'lucide-react';
 import type { OrderStatus } from '@/lib/types';
-import { ScrollArea } from '../ui/scroll-area';
+import { ScrollArea, ScrollBar } from '../ui/scroll-area';
 
 const statusSteps: { status: OrderStatus; icon: React.ElementType, description: string }[] = [
   { status: 'Pending', icon: Package, description: "We've received your order." },
@@ -34,8 +34,8 @@ export const OrderStatusTracker = ({ status }: { status: OrderStatus }) => {
   return (
     <div>
         <h3 className="text-base font-semibold mb-4">Order Status</h3>
-        <ScrollArea className="w-full whitespace-nowrap">
-            <div className="flex items-start pb-4">
+        <ScrollArea className="w-full">
+            <div className="flex items-start pb-4 min-w-max">
             {statusSteps.map((step, index) => {
                 const isCompleted = currentStatusIndex > index;
                 const isCurrent = currentStatusIndex === index;
@@ -67,6 +67,7 @@ export const OrderStatusTracker = ({ status }: { status: OrderStatus }) => {
                 )
             })}
             </div>
+            <ScrollBar orientation="horizontal" />
         </ScrollArea>
         <div className="mt-4 text-center text-sm text-muted-foreground p-2 bg-muted rounded-md">
             {statusSteps[currentStatusIndex]?.description || "Your order is being processed."}

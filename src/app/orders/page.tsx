@@ -120,7 +120,7 @@ const OrderCard = ({
                             </div>
                             <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-200 ${isTrackerOpen ? 'rotate-180' : ''}`} />
                         </AccordionTrigger>
-                        <AccordionContent className="pt-4 px-1">
+                        <AccordionContent className="pt-4">
                            <OrderStatusTracker status={order.status} />
                            {canCancel && (
                              <>
