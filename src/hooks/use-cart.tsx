@@ -11,6 +11,7 @@ interface CartContextType {
   updateQuantity: (itemId: string, quantity: number) => void;
   clearCart: () => void;
   getItemQuantity: (itemId: string) => number;
+  reorderItems: (items: CartItem[]) => void;
   cartTotal: number;
   cartCount: number;
 }
@@ -21,13 +22,23 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const { toast } = useToast();
   const prevCartItemsRef = useRef<CartItem[]>([]);
+  const isInitialMount = useRef(true);
+
 
   useEffect(() => {
+    // Skip the toast on initial mount
+    if (isInitialMount.current) {
+        isInitialMount.current = false;
+        prevCartItemsRef.current = cartItems;
+        return;
+    }
+
     const prevItems = prevCartItemsRef.current;
     
     // Check for added items
     cartItems.forEach(currentItem => {
         const prevItem = prevItems.find(p => p.item.id === currentItem.item.id);
+        // Only toast for brand new items, not quantity changes
         if (!prevItem) {
             toast({
                 title: 'Added to cart',
@@ -85,6 +96,25 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     return item ? item.quantity : 0;
   }
 
+  const reorderItems = (itemsToReorder: CartItem[]) => {
+    setCartItems(prevItems => {
+        const newCartItems = [...prevItems];
+        itemsToReorder.forEach(itemToReorder => {
+            const existingItemIndex = newCartItems.findIndex(ci => ci.item.id === itemToReorder.item.id);
+            if (existingItemIndex > -1) {
+                newCartItems[existingItemIndex].quantity += itemToReorder.quantity;
+            } else {
+                newCartItems.push(itemToReorder);
+            }
+        });
+        return newCartItems;
+    });
+    toast({
+        title: "Items Added to Cart",
+        description: "Your previous order has been added to the cart for you to edit."
+    })
+  };
+
   const clearCart = () => {
     setCartItems([]);
   };
@@ -105,6 +135,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         updateQuantity,
         clearCart,
         getItemQuantity,
+        reorderItems,
         cartTotal,
         cartCount,
       }}

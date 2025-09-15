@@ -9,7 +9,7 @@ import type { Order, OrderStatus } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { format, isToday } from 'date-fns';
-import { Search, Package, PackageCheck, PackageX, CookingPot, Bike, History, User, Download, Copy, XCircle, ChevronDown } from 'lucide-react';
+import { Search, Package, PackageCheck, PackageX, CookingPot, Bike, History, User, Download, Copy, XCircle, ChevronDown, RefreshCcw } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -27,6 +27,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { OrderStatusTracker } from '@/components/orders/OrderStatusTracker';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { useCart } from '@/hooks/use-cart';
+import { CartSheet } from '@/components/cart/CartSheet';
 
 const getStatusBadgeVariant = (status: Order['status']) => {
     switch (status) {
@@ -48,11 +50,13 @@ const OrderCard = ({
   order, 
   onCopy, 
   onCancel, 
+  onReorder,
   showCancel 
 }: { 
   order: Order, 
   onCopy: (id: string) => void,
   onCancel: (order: Order) => void,
+  onReorder: (order: Order) => void,
   showCancel?: boolean,
 }) => {
     const canCancel = showCancel && (order.status === 'Pending' || order.status === 'Preparing');
@@ -120,7 +124,7 @@ const OrderCard = ({
                             </div>
                             <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-200 ${isTrackerOpen ? 'rotate-180' : ''}`} />
                         </AccordionTrigger>
-                        <AccordionContent className="pt-4">
+                        <AccordionContent className="pt-4 px-1">
                            <OrderStatusTracker status={order.status} />
                            {canCancel && (
                              <>
@@ -136,10 +140,20 @@ const OrderCard = ({
                         </AccordionContent>
                     </AccordionItem>
                 </Accordion>
-                 <Button variant="outline" className="w-full mt-4" onClick={() => handleDownloadPdf(order.id)}>
-                    <Download className="mr-2 h-4 w-4" />
-                    Download Receipt
-                </Button>
+                 <div className="mt-4 flex flex-col gap-2">
+                    {order.status === 'Completed' && (
+                        <CartSheet>
+                            <Button className="w-full" onClick={() => onReorder(order)}>
+                                <RefreshCcw className="mr-2 h-4 w-4" />
+                                Reorder
+                            </Button>
+                        </CartSheet>
+                    )}
+                    <Button variant="outline" className="w-full" onClick={() => handleDownloadPdf(order.id)}>
+                        <Download className="mr-2 h-4 w-4" />
+                        Download Receipt
+                    </Button>
+                 </div>
             </CardContent>
         </Card>
     )
@@ -153,6 +167,7 @@ export default function OrderTrackingPage() {
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const { toast } = useToast();
+  const { reorderItems } = useCart();
   
   const refreshOrders = () => {
     // In a real app, you'd fetch this from a server
@@ -190,6 +205,10 @@ export default function OrderTrackingPage() {
     setIsCancelAlertOpen(true);
   }
 
+  const handleReorder = (order: Order) => {
+    reorderItems(order.items);
+  };
+
   const confirmCancel = () => {
     if (selectedOrder) {
         updateOrderStatus(selectedOrder.id, 'Cancelled');
@@ -216,7 +235,8 @@ export default function OrderTrackingPage() {
             key={order.id} 
             order={order} 
             onCopy={handleCopy} 
-            onCancel={handleCancelRequest} 
+            onCancel={handleCancelRequest}
+            onReorder={handleReorder}
             showCancel={showCancel}
           />
         ))
@@ -262,7 +282,8 @@ export default function OrderTrackingPage() {
                      <OrderCard 
                         order={searchedOrder} 
                         onCopy={handleCopy} 
-                        onCancel={handleCancelRequest} 
+                        onCancel={handleCancelRequest}
+                        onReorder={handleReorder}
                         showCancel={isToday(searchedOrder.createdAt)}
                     />
                 </div>
