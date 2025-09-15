@@ -344,17 +344,17 @@ export default function OrdersPage() {
             </CardHeader>
             <CardContent>
                <Tabs defaultValue="today" className="w-full">
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col gap-4">
                   <TabsList className="grid w-full grid-cols-2 max-w-sm">
                     <TabsTrigger value="today">Today&apos;s Orders</TabsTrigger>
                     <TabsTrigger value="all">All Orders</TabsTrigger>
                   </TabsList>
-                  <div className="relative flex-1">
+                  <div className="relative">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
                       type="search"
                       placeholder="Search orders..."
-                      className="pl-8"
+                      className="w-full pl-8"
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                     />
