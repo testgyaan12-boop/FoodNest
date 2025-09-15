@@ -1,0 +1,102 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarFooter,
+  SidebarTrigger,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarSeparator,
+} from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/use-auth';
+import {
+  LayoutDashboard,
+  UtensilsCrossed,
+  BookOpen,
+  LogOut,
+  User,
+  ShoppingBasket,
+} from 'lucide-react';
+
+export function AdminSidebar() {
+  const { logout } = useAuth();
+  const pathname = usePathname();
+
+  const isActive = (path: string) => pathname.startsWith(path);
+
+  return (
+    <Sidebar>
+      <SidebarHeader>
+        <div className="flex items-center gap-2">
+          <UtensilsCrossed className="w-6 h-6 text-primary" />
+          <span className="text-lg font-headline font-semibold">
+            GourmetHub
+          </span>
+          <div className="grow" />
+          <SidebarTrigger />
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive('/admin/orders')}
+              tooltip={{ children: 'Orders' }}
+            >
+              <Link href="/admin/orders">
+                <ShoppingBasket />
+                <span>Orders</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive('/admin/menu')}
+              tooltip={{ children: 'Menu' }}
+            >
+              <Link href="/admin/menu">
+                <BookOpen />
+                <span>Menu Management</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarContent>
+      <SidebarFooter>
+        <SidebarSeparator />
+        <div className="p-2 flex flex-col gap-2 group-data-[collapsible=icon]:items-center">
+            <div className="flex items-center gap-2">
+                <User className="w-5 h-5"/>
+                <span className="group-data-[collapsible=icon]:hidden font-semibold">Admin User</span>
+            </div>
+            <Button
+                variant="ghost"
+                className="w-full justify-start group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:w-auto p-2"
+                onClick={logout}
+            >
+                <LogOut className="w-5 h-5" />
+                <span className="group-data-[collapsible=icon]:hidden ml-2">Logout</span>
+            </Button>
+            <Button
+                variant="outline"
+                className="w-full justify-start group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:w-auto p-2"
+                asChild
+            >
+                <Link href="/">
+                    <LayoutDashboard className="w-5 h-5" />
+                    <span className="group-data-[collapsible=icon]:hidden ml-2">View Site</span>
+                </Link>
+            </Button>
+        </div>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}

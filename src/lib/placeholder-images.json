@@ -1,3 +1,58 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "A beautiful spread of delicious food on a rustic table",
+      "imageUrl": "https://picsum.photos/seed/hero/1920/1080",
+      "imageHint": "food spread"
+    },
+    {
+      "id": "spaghetti-carbonara",
+      "description": "A close-up shot of spaghetti carbonara in a white bowl",
+      "imageUrl": "https://picsum.photos/seed/carbonara/600/400",
+      "imageHint": "spaghetti carbonara"
+    },
+    {
+      "id": "margherita-pizza",
+      "description": "A whole margherita pizza on a wooden board",
+      "imageUrl": "https://picsum.photos/seed/pizza/600/400",
+      "imageHint": "margherita pizza"
+    },
+    {
+      "id": "caesar-salad",
+      "description": "A classic caesar salad with croutons and parmesan cheese",
+      "imageUrl": "https://picsum.photos/seed/salad/600/400",
+      "imageHint": "caesar salad"
+    },
+    {
+      "id": "chocolate-lava-cake",
+      "description": "A chocolate lava cake with melting center, served with a scoop of vanilla ice cream",
+      "imageUrl": "https://picsum.photos/seed/cake/600/400",
+      "imageHint": "chocolate cake"
+    },
+    {
+      "id": "grilled-salmon",
+      "description": "A grilled salmon fillet with asparagus and lemon",
+      "imageUrl": "https://picsum.photos/seed/salmon/600/400",
+      "imageHint": "grilled salmon"
+    },
+    {
+      "id": "beef-burger",
+      "description": "A juicy beef burger with fries",
+      "imageUrl": "https://picsum.photos/seed/burger/600/400",
+      "imageHint": "beef burger"
+    },
+    {
+      "id": "veggie-stir-fry",
+      "description": "A colorful vegetable stir-fry in a wok",
+      "imageUrl": "https://picsum.photos/seed/stirfry/600/400",
+      "imageHint": "vegetable stirfry"
+    },
+    {
+      "id": "tiramisu",
+      "description": "A slice of classic Italian tiramisu on a plate",
+      "imageUrl": "https://picsum.photos/seed/tiramisu/600/400",
+      "imageHint": "tiramisu dessert"
+    }
+  ]
 }
