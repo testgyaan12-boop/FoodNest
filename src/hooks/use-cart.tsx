@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect, useRef } from 'react';
 import type { CartItem, FoodItem } from '@/lib/types';
 import { useToast } from './use-toast';
 
@@ -20,6 +20,37 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const { toast } = useToast();
+  const prevCartItemsRef = useRef<CartItem[]>([]);
+
+  useEffect(() => {
+    const prevItems = prevCartItemsRef.current;
+    
+    // Check for added items
+    cartItems.forEach(currentItem => {
+        const prevItem = prevItems.find(p => p.item.id === currentItem.item.id);
+        if (!prevItem) {
+            toast({
+                title: 'Added to cart',
+                description: `${currentItem.item.name} has been added to your cart.`,
+            });
+        }
+    });
+
+    // Check for removed items
+    prevItems.forEach(prevItem => {
+        const currentItem = cartItems.find(c => c.item.id === prevItem.item.id);
+        if (!currentItem) {
+            toast({
+                variant: 'destructive',
+                title: 'Removed from cart',
+                description: `${prevItem.item.name} has been removed from your cart.`,
+            });
+        }
+    });
+
+    prevCartItemsRef.current = cartItems;
+  }, [cartItems, toast]);
+
 
   const addToCart = (item: FoodItem) => {
     setCartItems((prevItems) => {
@@ -31,24 +62,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       }
       return [...prevItems, { item, quantity: 1 }];
     });
-    toast({
-      title: 'Added to cart',
-      description: `${item.name} has been added to your cart.`,
-    });
   };
 
   const removeFromCart = (itemId: string) => {
-    setCartItems((prevItems) => {
-        const itemToRemove = prevItems.find((ci) => ci.item.id === itemId);
-        if (itemToRemove) {
-          toast({
-            variant: 'destructive',
-            title: 'Removed from cart',
-            description: `${itemToRemove.item.name} has been removed from your cart.`,
-          });
-        }
-        return prevItems.filter((ci) => ci.item.id !== itemId)
-    });
+    setCartItems((prevItems) => prevItems.filter((ci) => ci.item.id !== itemId));
   };
 
   const updateQuantity = (itemId: string, quantity: number) => {
