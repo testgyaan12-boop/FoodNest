@@ -10,8 +10,10 @@ import type { Order } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
-import { Search, Package, PackageCheck, PackageX, CookingPot, Bike, History, User } from 'lucide-react';
+import { Search, Package, PackageCheck, PackageX, CookingPot, Bike, History, User, Download } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { handleDownloadPdf } from '@/lib/receipt';
+import { Receipt } from '@/components/receipt/Receipt';
 
 const OrderStatusInfo = ({ status }: { status: Order['status'] }) => {
   const statusConfig = {
@@ -91,6 +93,11 @@ const OrderCard = ({ order }: { order: Order }) => {
                     <p>Total</p>
                     <p>₹{order.total.toFixed(2)}</p>
                 </div>
+                <Separator className="my-4"/>
+                <Button variant="outline" className="w-full" onClick={() => handleDownloadPdf(order.id)}>
+                    <Download className="mr-2 h-4 w-4" />
+                    Download Receipt
+                </Button>
             </CardContent>
         </Card>
     )
@@ -198,6 +205,11 @@ export default function OrderTrackingPage() {
                       </div>
                       <Separator className="my-4"/>
                       <OrderStatusInfo status={searchedOrder.status} />
+                      <Separator className="my-4"/>
+                       <Button variant="outline" className="w-full" onClick={() => handleDownloadPdf(searchedOrder.id)}>
+                        <Download className="mr-2 h-4 w-4" />
+                        Download Receipt
+                      </Button>
                     </CardContent>
                   </Card>
                 </div>
@@ -220,6 +232,11 @@ export default function OrderTrackingPage() {
           )}
         </div>
       </main>
+      {/* Hidden receipts for PDF generation */}
+      <div className="hidden">
+        {allOrders.map(order => <Receipt key={order.id} order={order} />)}
+        {searchedOrder && <Receipt order={searchedOrder} />}
+      </div>
     </>
   );
 }

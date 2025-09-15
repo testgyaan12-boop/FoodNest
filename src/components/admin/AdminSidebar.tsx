@@ -24,8 +24,10 @@ import {
   ShoppingBasket,
   Tags,
   Users,
+  PieChart,
 } from 'lucide-react';
 import { useSidebar } from '../ui/sidebar';
+import { SheetTitle } from '../ui/sheet';
 
 export function AdminSidebar() {
   const { logout } = useAuth();
@@ -42,6 +44,7 @@ export function AdminSidebar() {
   return (
     <Sidebar>
       <SidebarHeader>
+        <SheetTitle className="sr-only">Admin Menu</SheetTitle>
         <div className="flex items-center gap-2">
           <UtensilsCrossed className="w-6 h-6 text-primary" />
           <span className="text-lg font-headline font-semibold">
@@ -63,6 +66,19 @@ export function AdminSidebar() {
               <Link href="/admin/orders">
                 <ShoppingBasket />
                 <span>Orders</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive('/admin/billing')}
+              tooltip={{ children: 'Billing' }}
+              onClick={handleLinkClick}
+            >
+              <Link href="/admin/billing">
+                <PieChart />
+                <span>Billing</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
