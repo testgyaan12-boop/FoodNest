@@ -12,6 +12,7 @@ import {
   MoreHorizontal,
   Tags,
   Users,
+  LogOut,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { usePathname } from 'next/navigation';
@@ -21,6 +22,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  SheetClose,
 } from '@/components/ui/sheet';
 import { Button } from '../ui/button';
 
@@ -32,15 +34,15 @@ const mainNavItems = [
 ];
 
 const adminNavItems = [
-  { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/orders', icon: ShoppingBag, label: 'Orders' },
   { href: '/admin/menu', icon: BookOpen, label: 'Menu' },
 ];
 
 const moreAdminNavItems = [
+  { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/billing', icon: PieChart, label: 'Billing' },
   { href: '/admin/categories', icon: Tags, label: 'Categories' },
-  { href: 'src/app/admin/staff', icon: Users, label: 'Staff' },
+  { href: '/admin/staff', icon: Users, label: 'Staff' },
 ];
 
 function NavLink({
@@ -68,6 +70,7 @@ function NavLink({
 }
 
 function AdminMoreSheet() {
+  const { logout } = useAuth();
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -82,18 +85,29 @@ function AdminMoreSheet() {
         </SheetHeader>
         <div className="grid grid-cols-3 gap-4 py-4">
           {moreAdminNavItems.map((item) => (
-            <Button
-              key={item.href}
-              variant="outline"
-              className="h-20 flex-col gap-2"
-              asChild
-            >
-              <Link href={item.href}>
-                <item.icon className="h-6 w-6" />
-                <span>{item.label}</span>
-              </Link>
-            </Button>
+            <SheetClose key={item.href} asChild>
+              <Button
+                variant="outline"
+                className="h-20 flex-col gap-2"
+                asChild
+              >
+                <Link href={item.href}>
+                  <item.icon className="h-6 w-6" />
+                  <span>{item.label}</span>
+                </Link>
+              </Button>
+            </SheetClose>
           ))}
+           <SheetClose asChild>
+              <Button
+                variant="destructive"
+                className="h-20 flex-col gap-2"
+                onClick={() => logout()}
+              >
+                <LogOut className="h-6 w-6" />
+                <span>Logout</span>
+              </Button>
+          </SheetClose>
         </div>
       </SheetContent>
     </Sheet>
@@ -123,6 +137,7 @@ export function PageFooter() {
           <nav className="flex justify-around items-center h-full">
             {showAdminFooter ? (
               <>
+                <NavLink href="/" icon={Home} label="Home" />
                 {adminNavItems.map((item) => (
                   <NavLink key={item.href} {...item} />
                 ))}
