@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { getOrders, updateOrderStatus } from '@/lib/data';
+import { getOrders, updateOrderStatus, getOrder } from '@/lib/data';
 import type { Order, OrderStatus } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
@@ -24,6 +24,7 @@ import { handleDownloadPdf } from '@/lib/receipt';
 import { Receipt } from '@/components/receipt/Receipt';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
 
 const OrderStatusInfo = ({ status }: { status: Order['status'] }) => {
   const statusConfig = {
@@ -122,6 +123,8 @@ const OrderCard = ({
                     <p>₹{order.total.toFixed(2)}</p>
                 </div>
                 <Separator className="my-4"/>
+                <OrderStatusInfo status={order.status} />
+                <Separator className="my-4"/>
                 <div className="flex flex-col gap-2">
                   <Button variant="outline" className="w-full" onClick={() => handleDownloadPdf(order.id)}>
                       <Download className="mr-2 h-4 w-4" />
@@ -140,6 +143,9 @@ const OrderCard = ({
 }
 
 export default function OrderTrackingPage() {
+  const [orderId, setOrderId] = useState('');
+  const [searchedOrder, setSearchedOrder] = useState<Order | null>(null);
+  const [searchError, setSearchError] = useState('');
   const [orders, setOrders] = useState<Order[]>([]);
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -154,6 +160,18 @@ export default function OrderTrackingPage() {
     refreshOrders();
   }, []);
   
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const foundOrder = getOrder(orderId);
+    if (foundOrder) {
+      setSearchedOrder(foundOrder);
+      setSearchError('');
+    } else {
+      setSearchedOrder(null);
+      setSearchError('Order not found. Please check the ID and try again.');
+    }
+  };
+
   const todaysOrders = useMemo(() => orders.filter(o => isToday(o.createdAt)), [orders]);
   
   const handleCopy = (id: string) => {
@@ -173,6 +191,10 @@ export default function OrderTrackingPage() {
     if (selectedOrder) {
         updateOrderStatus(selectedOrder.id, 'Cancelled');
         refreshOrders();
+        // Also update the searched order if it's the one being cancelled
+        if (searchedOrder && searchedOrder.id === selectedOrder.id) {
+          setSearchedOrder({ ...searchedOrder, status: 'Cancelled' });
+        }
         toast({
             variant: 'destructive',
             title: 'Order Cancelled',
@@ -210,22 +232,57 @@ export default function OrderTrackingPage() {
       <PageHeader title="Chai Nashta Wala" />
       <main className="container mx-auto px-4 py-12 md:py-24">
         <div className="max-w-2xl mx-auto">
-          <h1 className="text-4xl font-headline font-bold text-center mb-2">Your Orders</h1>
-          <p className="text-muted-foreground text-center mb-8">View your recent and past orders.</p>
-          
-          <Tabs defaultValue="today" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="today">Today's Orders</TabsTrigger>
-              <TabsTrigger value="all">All Orders</TabsTrigger>
-            </TabsList>
-            <TabsContent value="today" className="mt-4">
-              {renderOrderList(todaysOrders, true)}
-            </TabsContent>
-            <TabsContent value="all" className="mt-4">
-              {renderOrderList(orders, false)}
-            </TabsContent>
-          </Tabs>
+            <h1 className="text-4xl font-headline font-bold text-center mb-2">Track Your Order</h1>
+            <p className="text-muted-foreground text-center mb-8">Enter your order ID to see the latest status.</p>
+            <Card className="mb-8">
+                <CardContent className="p-6">
+                    <form onSubmit={handleSearch} className="flex gap-2">
+                        <Input
+                            type="text"
+                            value={orderId}
+                            onChange={e => setOrderId(e.target.value)}
+                            placeholder="Enter your Order ID (e.g., ORD-001)"
+                            className="flex-grow"
+                        />
+                        <Button type="submit">
+                            <Search className="mr-2 h-4 w-4" />
+                            Track
+                        </Button>
+                    </form>
+                    {searchError && <p className="text-destructive text-sm mt-2">{searchError}</p>}
+                </CardContent>
+            </Card>
 
+            {searchedOrder && (
+                <div className="mb-8">
+                    <h2 className="text-2xl font-bold mb-4">Search Result</h2>
+                     <OrderCard 
+                        order={searchedOrder} 
+                        onCopy={handleCopy} 
+                        onCancel={handleCancelRequest} 
+                        showCancel={isToday(searchedOrder.createdAt)}
+                    />
+                </div>
+            )}
+            
+            <div className="mt-12">
+                <div className="text-center mb-8">
+                    <h2 className="text-3xl font-headline font-bold">Your Order History</h2>
+                    <p className="text-muted-foreground">View your recent and past orders.</p>
+                </div>
+                 <Tabs defaultValue="today" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="today">Today's Orders</TabsTrigger>
+                        <TabsTrigger value="all">All Orders</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="today" className="mt-4">
+                        {renderOrderList(todaysOrders, true)}
+                    </TabsContent>
+                    <TabsContent value="all" className="mt-4">
+                        {renderOrderList(orders, false)}
+                    </TabsContent>
+                </Tabs>
+            </div>
         </div>
       </main>
 
