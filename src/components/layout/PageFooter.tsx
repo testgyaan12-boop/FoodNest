@@ -32,12 +32,12 @@ const mainNavItems = [
 ];
 
 const adminNavItems = [
-  { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/orders', icon: ShoppingBag, label: 'Orders' },
   { href: '/admin/menu', icon: BookOpen, label: 'Menu' },
 ];
 
 const moreAdminNavItems = [
+  { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/billing', icon: PieChart, label: 'Billing' },
   { href: '/admin/categories', icon: Tags, label: 'Categories' },
   { href: '/admin/staff', icon: Users, label: 'Staff' },
@@ -114,10 +114,21 @@ export function PageFooter() {
       <footer className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t md:hidden">
         <div className="container mx-auto px-4 h-20">
           <nav className="flex justify-around items-center h-full">
-            {showAdminFooter
-              ? adminNavItems.map((item) => <NavLink key={item.href} {...item} />)
-              : mainNavItems.map((item) => <NavLink key={item.href} {...item} />)}
-            {showAdminFooter && <AdminMoreSheet />}
+            {showAdminFooter ? (
+              <>
+                {mainNavItems
+                  .filter((i) => i.href !== '/admin')
+                  .map((item) => (
+                    <NavLink key={item.href} {...item} />
+                  ))}
+                {adminNavItems.map((item) => (
+                  <NavLink key={item.href} {...item} />
+                ))}
+                <AdminMoreSheet />
+              </>
+            ) : (
+              mainNavItems.map((item) => <NavLink key={item.href} {...item} />)
+            )}
           </nav>
         </div>
       </footer>
