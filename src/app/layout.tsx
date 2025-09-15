@@ -3,6 +3,7 @@ import { AppProviders } from '@/components/layout/AppProviders';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 import { cn } from '@/lib/utils';
+import { PageFooter } from '@/components/layout/PageFooter';
 
 export const metadata: Metadata = {
   title: 'GourmetHub',
@@ -29,10 +30,13 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={cn('min-h-screen bg-background font-body antialiased')}
+        className={cn('min-h-screen bg-background font-body antialiased flex flex-col')}
       >
         <AppProviders>
-          {children}
+          <div className="flex-1">
+            {children}
+          </div>
+          <PageFooter />
           <Toaster />
         </AppProviders>
       </body>

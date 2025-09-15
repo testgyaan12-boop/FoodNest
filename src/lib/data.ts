@@ -1,6 +1,6 @@
 import type { Category, FoodItem, Order } from './types';
 
-const categories: Category[] = [
+let categories: Category[] = [
   { id: 'pastas', name: 'Pastas' },
   { id: 'pizzas', name: 'Pizzas' },
   { id: 'salads', name: 'Salads' },
@@ -111,6 +111,30 @@ let orders: Order[] = [
 
 export function getCategories(): Category[] {
   return categories;
+}
+
+export function addCategory(category: Omit<Category, 'id'>): Category {
+    const newCategory: Category = {
+        ...category,
+        id: category.name.toLowerCase().replace(/\s+/g, '-'),
+    };
+    categories.push(newCategory);
+    return newCategory;
+}
+
+export function updateCategory(id: string, updates: Partial<Category>): Category | undefined {
+    const categoryIndex = categories.findIndex(c => c.id === id);
+    if (categoryIndex !== -1) {
+        categories[categoryIndex] = { ...categories[categoryIndex], ...updates };
+        return categories[categoryIndex];
+    }
+    return undefined;
+}
+
+export function deleteCategory(id: string): boolean {
+    const initialLength = categories.length;
+    categories = categories.filter(c => c.id !== id);
+    return categories.length < initialLength;
 }
 
 export function getMenuItems(category?: string): FoodItem[] {

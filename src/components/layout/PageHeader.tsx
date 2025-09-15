@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ShoppingCart, UtensilsCrossed, User } from 'lucide-react';
+import { ShoppingCart, UtensilsCrossed } from 'lucide-react';
 import { useCart } from '@/hooks/use-cart';
 import { Button } from '@/components/ui/button';
 import { CartSheet } from '@/components/cart/CartSheet';
@@ -20,9 +20,6 @@ export function PageHeader({ title }: { title: string }) {
           <Button variant="ghost" asChild>
             <Link href="/menu">Menu</Link>
           </Button>
-          <Button variant="ghost" asChild>
-            <Link href="/admin">Admin</Link>
-          </Button>
         </nav>
         <div className="flex items-center gap-4">
           <CartSheet>
@@ -35,11 +32,6 @@ export function PageHeader({ title }: { title: string }) {
               )}
             </Button>
           </CartSheet>
-          <Button variant="outline" size="icon" asChild className="hidden md:inline-flex">
-            <Link href="/login">
-              <User className="h-5 w-5" />
-            </Link>
-          </Button>
         </div>
       </div>
     </header>
