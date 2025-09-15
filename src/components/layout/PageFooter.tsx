@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Home, UtensilsCrossed, UserCog } from 'lucide-react';
+import { Home, UtensilsCrossed, UserCog, ShoppingBag } from 'lucide-react';
 
 export function PageFooter() {
     return (
@@ -17,7 +17,11 @@ export function PageFooter() {
                         <UtensilsCrossed className="h-6 w-6" />
                         <span className="text-xs font-medium">Menu</span>
                     </Link>
-                    <Link href="/admin" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-primary">
+                     <Link href="/orders" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-primary">
+                        <ShoppingBag className="h-6 w-6" />
+                        <span className="text-xs font-medium">Orders</span>
+                    </Link>
+                    <Link href="/admin" className="flex flex-col items-center gap-1 text-muted-foreground hovertext-primary">
                         <UserCog className="h-6 w-6" />
                         <span className="text-xs font-medium">Admin</span>
                     </Link>

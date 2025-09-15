@@ -22,6 +22,9 @@ export function PageHeader({ title }: { title: string }) {
             <Button variant="ghost" asChild>
               <Link href="/menu">Menu</Link>
             </Button>
+            <Button variant="ghost" asChild>
+              <Link href="/orders">Orders</Link>
+            </Button>
           </nav>
           <CartSheet>
             <Button variant="outline" size="icon" className="relative">
