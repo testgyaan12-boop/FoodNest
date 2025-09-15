@@ -1,31 +1,36 @@
 import Link from 'next/link';
-import { UtensilsCrossed, ExternalLink } from 'lucide-react';
+import { Home, UtensilsCrossed, UserCog } from 'lucide-react';
 
 export function PageFooter() {
     return (
-        <footer className="bg-card border-t">
+      <>
+        {/* Placeholder to prevent content from being obscured by the fixed footer */}
+        <div className="h-20 md:hidden" />
+        <footer className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t md:hidden">
+            <div className="container mx-auto px-4 h-20">
+                <nav className="flex justify-around items-center h-full">
+                    <Link href="/" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-primary">
+                        <Home className="h-6 w-6" />
+                        <span className="text-xs font-medium">Home</span>
+                    </Link>
+                    <Link href="/menu" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-primary">
+                        <UtensilsCrossed className="h-6 w-6" />
+                        <span className="text-xs font-medium">Menu</span>
+                    </Link>
+                    <Link href="/admin" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-primary">
+                        <UserCog className="h-6 w-6" />
+                        <span className="text-xs font-medium">Admin</span>
+                    </Link>
+                </nav>
+            </div>
+        </footer>
+        <footer className="hidden md:block bg-card border-t">
             <div className="container mx-auto px-4 py-6">
-                <div className="flex flex-col md:flex-row justify-between items-center">
-                    <div className="flex items-center gap-2">
-                        <UtensilsCrossed className="h-6 w-6 text-primary" />
-                        <span className="text-xl font-headline font-bold">GourmetHub</span>
-                    </div>
-                    <nav className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 mt-4 md:mt-0">
-                        <Link href="/menu" className="text-sm text-muted-foreground hover:text-primary">
-                            Menu
-                        </Link>
-                        <Link href="/admin" className="text-sm text-muted-foreground hover:text-primary flex items-center gap-1">
-                            Admin <ExternalLink size={14} />
-                        </Link>
-                        <Link href="/login" className="text-sm text-muted-foreground hover:text-primary flex items-center gap-1">
-                            Login <ExternalLink size={14} />
-                        </Link>
-                    </nav>
-                </div>
-                <div className="text-center text-sm text-muted-foreground mt-6 pt-6 border-t">
+                 <div className="text-center text-sm text-muted-foreground">
                     © {new Date().getFullYear()} GourmetHub. All rights reserved.
                 </div>
             </div>
         </footer>
+      </>
     )
 }

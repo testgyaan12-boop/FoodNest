@@ -33,7 +33,7 @@ export default function RootLayout({
         className={cn('min-h-screen bg-background font-body antialiased flex flex-col')}
       >
         <AppProviders>
-          <div className="flex-1">
+          <div className="flex-1 pb-20 md:pb-0">
             {children}
           </div>
           <PageFooter />
