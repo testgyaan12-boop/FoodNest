@@ -31,3 +31,13 @@ export type Order = {
   tableId?: string;
   createdAt: Date;
 };
+
+export type StaffRole = 'Chef' | 'Waiter' | 'Manager' | 'Delivery';
+
+export type StaffMember = {
+  id: string;
+  name: string;
+  role: StaffRole;
+  phone: string;
+  email: string;
+};

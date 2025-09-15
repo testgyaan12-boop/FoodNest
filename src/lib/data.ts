@@ -1,4 +1,4 @@
-import type { Category, FoodItem, Order } from './types';
+import type { Category, FoodItem, Order, StaffMember } from './types';
 
 let categories: Category[] = [
   { id: 'pastas', name: 'Pastas' },
@@ -109,6 +109,13 @@ let orders: Order[] = [
   },
 ];
 
+let staff: StaffMember[] = [
+    { id: 'staff-1', name: 'Mario Rossi', role: 'Chef', phone: '555-0101', email: 'mario.r@gourmethub.com' },
+    { id: 'staff-2', name: 'Luigi Verdi', role: 'Waiter', phone: '555-0102', email: 'luigi.v@gourmethub.com' },
+    { id: 'staff-3', name: 'Isabella Bianchi', role: 'Manager', phone: '555-0103', email: 'isabella.b@gourmethub.com' },
+];
+
+
 export function getCategories(): Category[] {
   return categories;
 }
@@ -197,4 +204,32 @@ export function deleteMenuItem(id: string): boolean {
   const initialLength = menuItems.length;
   menuItems = menuItems.filter(i => i.id !== id);
   return menuItems.length < initialLength;
+}
+
+export function getStaff(): StaffMember[] {
+    return staff;
+}
+
+export function addStaffMember(member: Omit<StaffMember, 'id'>): StaffMember {
+    const newMember: StaffMember = {
+        ...member,
+        id: `staff-${staff.length + 1}`,
+    };
+    staff.push(newMember);
+    return newMember;
+}
+
+export function updateStaffMember(id: string, updates: Partial<StaffMember>): StaffMember | undefined {
+    const memberIndex = staff.findIndex(s => s.id === id);
+    if (memberIndex !== -1) {
+        staff[memberIndex] = { ...staff[memberIndex], ...updates };
+        return staff[memberIndex];
+    }
+    return undefined;
+}
+
+export function deleteStaffMember(id: string): boolean {
+    const initialLength = staff.length;
+    staff = staff.filter(s => s.id !== id);
+    return staff.length < initialLength;
 }

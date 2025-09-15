@@ -23,6 +23,7 @@ import {
   User,
   ShoppingBasket,
   Tags,
+  Users,
 } from 'lucide-react';
 
 export function AdminSidebar() {
@@ -78,6 +79,18 @@ export function AdminSidebar() {
               <Link href="/admin/categories">
                 <Tags />
                 <span>Category Management</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive('/admin/staff')}
+              tooltip={{ children: 'Staff' }}
+            >
+              <Link href="/admin/staff">
+                <Users />
+                <span>Staff Management</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
