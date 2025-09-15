@@ -10,10 +10,11 @@ import type { Order } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
-import { Search, Package, PackageCheck, PackageX, CookingPot, Bike, History, User, Download } from 'lucide-react';
+import { Search, Package, PackageCheck, PackageX, CookingPot, Bike, History, User, Download, Copy } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { handleDownloadPdf } from '@/lib/receipt';
 import { Receipt } from '@/components/receipt/Receipt';
+import { useToast } from '@/hooks/use-toast';
 
 const OrderStatusInfo = ({ status }: { status: Order['status'] }) => {
   const statusConfig = {
@@ -58,13 +59,19 @@ const getStatusBadgeVariant = (status: Order['status']) => {
   };
 
 
-const OrderCard = ({ order }: { order: Order }) => {
+const OrderCard = ({ order, onCopy }: { order: Order, onCopy: (id: string) => void }) => {
     return (
         <Card>
             <CardHeader>
                 <div className="flex justify-between items-start">
                     <div>
-                        <CardTitle className="text-xl">Order {order.id}</CardTitle>
+                        <div className="flex items-center gap-2">
+                             <CardTitle className="text-xl">Order {order.id}</CardTitle>
+                             <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => onCopy(order.id)}>
+                                <Copy className="h-4 w-4" />
+                                <span className="sr-only">Copy Order ID</span>
+                             </Button>
+                        </div>
                         <CardDescription>
                             Placed on {format(order.createdAt, 'PPp')}
                         </CardDescription>
@@ -109,10 +116,19 @@ export default function OrderTrackingPage() {
   const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [wasSearched, setWasSearched] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     setAllOrders(getOrders());
   }, []);
+  
+  const handleCopy = (id: string) => {
+    navigator.clipboard.writeText(id);
+    toast({
+        title: "Copied!",
+        description: "Order ID has been copied to your clipboard.",
+    });
+  }
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -181,7 +197,13 @@ export default function OrderTrackingPage() {
                   <h2 className="text-2xl font-headline font-bold mb-4">Search Result</h2>
                   <Card>
                     <CardHeader>
-                      <CardTitle>Order {searchedOrder.id}</CardTitle>
+                      <div className="flex items-center gap-2">
+                        <CardTitle>Order {searchedOrder.id}</CardTitle>
+                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleCopy(searchedOrder.id)}>
+                           <Copy className="h-4 w-4" />
+                           <span className="sr-only">Copy Order ID</span>
+                        </Button>
+                      </div>
                       <CardDescription>
                         Placed on {format(searchedOrder.createdAt, 'PPp')}
                       </CardDescription>
@@ -225,7 +247,7 @@ export default function OrderTrackingPage() {
               </h2>
                <div className="space-y-4">
                 {allOrders.map(order => (
-                    <OrderCard key={order.id} order={order} />
+                    <OrderCard key={order.id} order={order} onCopy={handleCopy} />
                 ))}
               </div>
             </div>
