@@ -37,8 +37,8 @@ import {
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
-import { format } from 'date-fns';
-import { ShoppingCart, Hourglass, RefreshCw, CheckCircle2, User, Calendar, Download, MoreHorizontal } from 'lucide-react';
+import { format, isToday } from 'date-fns';
+import { ShoppingCart, Hourglass, RefreshCw, CheckCircle2, User, Calendar, Download, MoreHorizontal, XCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { handleDownloadPdf } from '@/lib/receipt';
 import { Receipt } from '@/components/receipt/Receipt';
@@ -47,12 +47,15 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
-  const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [isStatusAlertOpen, setIsStatusAlertOpen] = useState(false);
+  const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [newStatus, setNewStatus] = useState<OrderStatus | null>(null);
   const { toast } = useToast();
@@ -60,6 +63,10 @@ export default function OrdersPage() {
   useEffect(() => {
     setOrders(getOrders());
   }, []);
+
+  const refreshOrders = () => {
+    setOrders(getOrders());
+  }
 
   const orderStats = useMemo(() => {
     return {
@@ -69,29 +76,52 @@ export default function OrdersPage() {
       completed: orders.filter((o) => o.status === 'Completed').length,
     };
   }, [orders]);
+
+  const todaysOrders = useMemo(() => {
+      return orders.filter(o => isToday(o.createdAt));
+  }, [orders]);
   
   const handleStatusChangeRequest = (orderId: string, status: OrderStatus) => {
     const order = orders.find(o => o.id === orderId);
     if(order && order.status !== status) {
         setSelectedOrder(order);
         setNewStatus(status);
-        setIsAlertOpen(true);
+        setIsStatusAlertOpen(true);
     }
   };
 
   const confirmStatusChange = () => {
     if (selectedOrder && newStatus) {
       updateOrderStatus(selectedOrder.id, newStatus);
-      setOrders(getOrders());
+      refreshOrders();
       toast({
         title: 'Status Updated',
         description: `Order ${selectedOrder.id} is now "${newStatus}".`,
       })
     }
-    setIsAlertOpen(false);
+    setIsStatusAlertOpen(false);
     setSelectedOrder(null);
     setNewStatus(null);
   };
+  
+  const handleCancelRequest = (order: Order) => {
+    setSelectedOrder(order);
+    setIsCancelAlertOpen(true);
+  }
+
+  const confirmCancel = () => {
+    if (selectedOrder) {
+        updateOrderStatus(selectedOrder.id, 'Cancelled');
+        refreshOrders();
+        toast({
+            variant: 'destructive',
+            title: 'Order Cancelled',
+            description: `Order ${selectedOrder.id} has been cancelled.`,
+        })
+    }
+    setIsCancelAlertOpen(false);
+    setSelectedOrder(null);
+  }
 
   const getStatusBadgeVariant = (status: OrderStatus) => {
     switch (status) {
@@ -108,6 +138,116 @@ export default function OrdersPage() {
         return 'outline';
     }
   };
+
+  const renderOrderTable = (orderList: Order[]) => (
+    <Table className="hidden md:table">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Order ID</TableHead>
+          <TableHead>Customer</TableHead>
+          <TableHead>Total</TableHead>
+          <TableHead>Date</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead className="text-right">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {orderList.map((order) => (
+          <TableRow key={order.id}>
+            <TableCell className="font-medium">{order.id}</TableCell>
+            <TableCell>{order.customerName}</TableCell>
+            <TableCell>₹{order.total.toFixed(2)}</TableCell>
+            <TableCell>{format(order.createdAt, 'PPp')}</TableCell>
+            <TableCell>
+              <Badge variant={getStatusBadgeVariant(order.status)}>
+                {order.status}
+              </Badge>
+            </TableCell>
+            <TableCell className="text-right">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button aria-haspopup="true" size="icon" variant="ghost">
+                    <MoreHorizontal className="h-4 w-4" />
+                    <span className="sr-only">Toggle menu</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                   <DropdownMenuItem
+                      onSelect={() => handleDownloadPdf(order.id)}
+                    >
+                      <Download className="mr-2 h-4 w-4"/>
+                      Download Receipt
+                  </DropdownMenuItem>
+                  {isToday(order.createdAt) && order.status !== 'Cancelled' && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onSelect={() => handleCancelRequest(order)}
+                        className="text-destructive"
+                      >
+                        <XCircle className="mr-2 h-4 w-4" />
+                        Cancel Order
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+
+  const renderOrderCards = (orderList: Order[]) => (
+     <div className="grid gap-4 md:hidden">
+      {orderList.map((order) => (
+        <Card key={order.id} className="p-4">
+          <div className="flex justify-between items-start">
+            <div>
+              <div className="font-semibold">{order.id}</div>
+              <div className="text-sm text-muted-foreground flex items-center gap-1"><User className="h-3 w-3"/>{order.customerName}</div>
+              <div className="text-sm text-muted-foreground flex items-center gap-1">₹{order.total.toFixed(2)}</div>
+            </div>
+            <Badge variant={getStatusBadgeVariant(order.status)}>{order.status}</Badge>
+          </div>
+          <div className="text-xs text-muted-foreground mt-2 flex items-center gap-1"><Calendar className="h-3 w-3"/>{format(order.createdAt, 'PPp')}</div>
+          <div className="mt-4 flex gap-2">
+            <Select
+                value={order.status}
+                onValueChange={(value: OrderStatus) =>
+                  handleStatusChangeRequest(order.id, value)
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Update status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Pending">Pending</SelectItem>
+                  <SelectItem value="Preparing">Preparing</SelectItem>
+                  <SelectItem value="Out for Delivery">
+                    Out for Delivery
+                  </SelectItem>
+                  <SelectItem value="Completed">Completed</SelectItem>
+                  <SelectItem value="Cancelled">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button variant="outline" size="icon" onClick={() => handleDownloadPdf(order.id)}>
+                  <Download className="h-4 w-4" />
+                  <span className="sr-only">Download Receipt</span>
+              </Button>
+               {isToday(order.createdAt) && order.status !== 'Cancelled' && (
+                <Button variant="destructive" size="icon" onClick={() => handleCancelRequest(order)}>
+                  <XCircle className="h-4 w-4" />
+                  <span className="sr-only">Cancel Order</span>
+                </Button>
+              )}
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
 
   return (
     <>
@@ -166,100 +306,25 @@ export default function OrdersPage() {
               <CardDescription>View and manage all incoming orders.</CardDescription>
             </CardHeader>
             <CardContent>
-              {/* Desktop Table */}
-              <Table className="hidden md:table">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Order ID</TableHead>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Total</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {orders.map((order) => (
-                    <TableRow key={order.id}>
-                      <TableCell className="font-medium">{order.id}</TableCell>
-                      <TableCell>{order.customerName}</TableCell>
-                      <TableCell>₹{order.total.toFixed(2)}</TableCell>
-                      <TableCell>{format(order.createdAt, 'PPp')}</TableCell>
-                      <TableCell>
-                        <Badge variant={getStatusBadgeVariant(order.status)}>
-                          {order.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button aria-haspopup="true" size="icon" variant="ghost">
-                              <MoreHorizontal className="h-4 w-4" />
-                              <span className="sr-only">Toggle menu</span>
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                             <DropdownMenuItem
-                                onSelect={() => handleDownloadPdf(order.id)}
-                              >
-                                <Download className="mr-2 h-4 w-4"/>
-                                Download Receipt
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-
-              {/* Mobile Card List */}
-              <div className="grid gap-4 md:hidden">
-                {orders.map((order) => (
-                  <Card key={order.id} className="p-4">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <div className="font-semibold">{order.id}</div>
-                        <div className="text-sm text-muted-foreground flex items-center gap-1"><User className="h-3 w-3"/>{order.customerName}</div>
-                        <div className="text-sm text-muted-foreground flex items-center gap-1">₹{order.total.toFixed(2)}</div>
-                      </div>
-                      <Badge variant={getStatusBadgeVariant(order.status)}>{order.status}</Badge>
-                    </div>
-                    <div className="text-xs text-muted-foreground mt-2 flex items-center gap-1"><Calendar className="h-3 w-3"/>{format(order.createdAt, 'PPp')}</div>
-                    <div className="mt-4 flex gap-2">
-                      <Select
-                          value={order.status}
-                          onValueChange={(value: OrderStatus) =>
-                            handleStatusChangeRequest(order.id, value)
-                          }
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Update status" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Pending">Pending</SelectItem>
-                            <SelectItem value="Preparing">Preparing</SelectItem>
-                            <SelectItem value="Out for Delivery">
-                              Out for Delivery
-                            </SelectItem>
-                            <SelectItem value="Completed">Completed</SelectItem>
-                            <SelectItem value="Cancelled">Cancelled</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <Button variant="outline" size="icon" onClick={() => handleDownloadPdf(order.id)}>
-                            <Download className="h-4 w-4" />
-                            <span className="sr-only">Download Receipt</span>
-                        </Button>
-                    </div>
-                  </Card>
-                ))}
-              </div>
+               <Tabs defaultValue="today" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="today">Today&apos;s Orders</TabsTrigger>
+                  <TabsTrigger value="all">All Orders</TabsTrigger>
+                </TabsList>
+                <TabsContent value="today" className="mt-4">
+                  {renderOrderTable(todaysOrders)}
+                  {renderOrderCards(todaysOrders)}
+                </TabsContent>
+                <TabsContent value="all" className="mt-4">
+                  {renderOrderTable(orders)}
+                  {renderOrderCards(orders)}
+                </TabsContent>
+              </Tabs>
             </CardContent>
           </Card>
         </div>
 
-        <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+        <AlertDialog open={isStatusAlertOpen} onOpenChange={setIsStatusAlertOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Confirm Status Change</AlertDialogTitle>
@@ -268,8 +333,23 @@ export default function OrdersPage() {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel onClick={() => setIsAlertOpen(false)}>Cancel</AlertDialogCancel>
+              <AlertDialogCancel onClick={() => setIsStatusAlertOpen(false)}>Cancel</AlertDialogCancel>
               <AlertDialogAction onClick={confirmStatusChange}>Confirm</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        <AlertDialog open={isCancelAlertOpen} onOpenChange={setIsCancelAlertOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Confirm Order Cancellation</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to cancel order <strong>{selectedOrder?.id}</strong>? This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={() => setIsCancelAlertOpen(false)}>Back</AlertDialogCancel>
+              <AlertDialogAction onClick={confirmCancel} className="bg-destructive hover:bg-destructive/90">Cancel Order</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
